@@ -1,0 +1,233 @@
+import { NextResponse } from 'next/server';
+import { sb, getSettings, setSetting } from '@/lib/supabase';
+import { isAdmin, adminPassword, sessionToken, ADMIN_COOKIE } from '@/lib/auth';
+import { slugify, STATUSES } from '@/lib/utils';
+import { setupWebhook, sendTelegram, tgCall } from '@/lib/telegram';
+
+const json = (d, status = 200) => NextResponse.json(d, { status: typeof status === 'object' ? status.status : status });
+const SETTING_KEYS = ['announcement', 'facebook_url', 'instagram_url', 'whatsapp', 'contact_email', 'hero_title', 'hero_subtitle', 'delivery_note', 'telegram_bot_token', 'telegram_chat_id'];
+
+function cleanProduct(b) {
+  return {
+    name: String(b.name || '').trim().slice(0, 160),
+    description: String(b.description || '').slice(0, 5000),
+    price: Math.max(0, Number(b.price) || 0),
+    discount_percent: Math.min(95, Math.max(0, parseInt(b.discount_percent) || 0)),
+    images: (Array.isArray(b.images) ? b.images : []).filter(x => typeof x === 'string' && x).slice(0, 10),
+    variants: (Array.isArray(b.variants) ? b.variants : []).filter(v => v && v.name && Array.isArray(v.options)).slice(0, 6),
+    category: String(b.category || 'Other').trim().slice(0, 60),
+    stock: b.stock === '' || b.stock === null || b.stock === undefined ? null : Math.max(0, parseInt(b.stock) || 0),
+    active: b.active !== false,
+    featured: !!b.featured,
+  };
+}
+
+async function uniqueSlug(table, name, excludeId) {
+  const s = sb();
+  const base = slugify(name);
+  let slug = base, n = 2;
+  while (true) {
+    const { data } = await s.from(table).select('id').eq('slug', slug).maybeSingle();
+    if (!data || data.id === excludeId) return slug;
+    slug = base + '-' + n++;
+  }
+}
+
+export async function GET(req, { params }) {
+  const path = (await params).path || [];
+  const [resource, id] = path;
+  if (resource === 'login') return json({ ok: true });
+  if (!isAdmin(req)) return json({ error: 'Unauthorized' }, { status: 401 });
+  const s = sb();
+  if (resource === 'me') return json({ ok: true });
+  if (!s) return json({ error: 'Database not connected yet. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY env vars.' }, { status: 503 });
+
+  if (resource === 'stats') {
+    const [orders, products, campaigns] = await Promise.all([
+      s.from('orders').select('*').order('created_at', { ascending: false }),
+      s.from('products').select('id,active'),
+      s.from('campaigns').select('id,active'),
+    ]);
+    const os = orders.data || [];
+    const valid = os.filter(o => o.status !== 'cancelled');
+    const byStatus = {};
+    for (const st of STATUSES) byStatus[st] = os.filter(o => o.status === st).length;
+    return json({
+      orders: os.length, revenue: valid.reduce((a, o) => a + Number(o.total), 0),
+      pending: byStatus.pending, products: (products.data || []).length,
+      activeCampaigns: (campaigns.data || []).filter(c => c.active).length,
+      byStatus, recent: os.slice(0, 6),
+    });
+  }
+  if (resource === 'settings') return json(await getSettings());
+  if (['products', 'banners', 'campaigns', 'orders'].includes(resource)) {
+    const orderCol = resource === 'banners' ? 'sort_order' : 'created_at';
+    const { data, error } = await s.from(resource).select('*').order(orderCol, { ascending: resource === 'banners' });
+    if (error) return json({ error: error.message }, { status: 500 });
+    return json(data || []);
+  }
+  return json({ error: 'Not found' }, { status: 404 });
+}
+
+export async function POST(req, { params }) {
+  const path = (await params).path || [];
+  const [resource, sub] = path;
+
+  if (resource === 'login') {
+    const { password } = await req.json().catch(() => ({}));
+    if (password !== adminPassword()) return json({ error: 'Wrong password' }, { status: 401 });
+    const res = json({ ok: true });
+    res.cookies.set(ADMIN_COOKIE, sessionToken(), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 60 * 60 * 24 * 7, path: '/' });
+    return res;
+  }
+  if (!isAdmin(req)) return json({ error: 'Unauthorized' }, { status: 401 });
+  if (resource === 'logout') {
+    const res = json({ ok: true });
+    res.cookies.set(ADMIN_COOKIE, '', { maxAge: 0, path: '/' });
+    return res;
+  }
+  const s = sb();
+  if (!s) return json({ error: 'Database not connected' }, { status: 503 });
+
+  if (resource === 'upload') {
+    const form = await req.formData();
+    const file = form.get('file');
+    if (!file || typeof file === 'string') return json({ error: 'No file' }, { status: 400 });
+    if (file.size > 6 * 1024 * 1024) return json({ error: 'Image must be under 6 MB' }, { status: 400 });
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const buf = Buffer.from(await file.arrayBuffer());
+    const { error } = await s.storage.from('product-images').upload(name, buf, { contentType: file.type || 'image/jpeg' });
+    if (error) return json({ error: error.message }, { status: 500 });
+    const { data } = s.storage.from('product-images').getPublicUrl(name);
+    return json({ url: data.publicUrl });
+  }
+
+  if (resource === 'telegram' && sub === 'setup') {
+    const b = await req.json().catch(() => ({}));
+    const settings = await getSettings();
+    const token = (b.token || settings.telegram_bot_token || '').trim();
+    if (!token) return json({ error: 'Paste a bot token first' }, { status: 400 });
+    if (b.token) await setSetting('telegram_bot_token', token);
+    if (b.chat_id) await setSetting('telegram_chat_id', String(b.chat_id).trim());
+    const proto = req.headers.get('x-forwarded-proto') || 'https';
+    const host = req.headers.get('x-forwarded-host') || req.headers.get('host');
+    const hook = await setupWebhook(token, `${proto}://${host}`);
+    let test = null;
+    const chatId = b.chat_id || settings.telegram_chat_id;
+    if (chatId) test = await tgCall(token, 'sendMessage', { chat_id: chatId, text: '🧶 Yarn Whisper bot connected! You will receive order notifications here.' });
+    return json({ ok: hook.ok, webhook: hook, test });
+  }
+  if (resource === 'telegram' && sub === 'test') {
+    const r = await sendTelegram('🧶 Test message from Yarn Whisper admin — notifications are working!');
+    return json(r);
+  }
+
+  const body = await req.json().catch(() => ({}));
+  if (resource === 'products') {
+    const p = cleanProduct(body);
+    if (!p.name) return json({ error: 'Name is required' }, { status: 400 });
+    p.slug = await uniqueSlug('products', body.slug || p.name);
+    const { data, error } = await s.from('products').insert(p).select().single();
+    if (error) return json({ error: error.message }, { status: 500 });
+    return json(data);
+  }
+  if (resource === 'banners') {
+    const row = {
+      title: String(body.title || '').slice(0, 160), subtitle: String(body.subtitle || '').slice(0, 300),
+      image_url: String(body.image_url || ''), link: String(body.link || '/shop'),
+      active: body.active !== false, sort_order: parseInt(body.sort_order) || 0,
+    };
+    if (!row.image_url) return json({ error: 'Banner image is required' }, { status: 400 });
+    const { data, error } = await s.from('banners').insert(row).select().single();
+    if (error) return json({ error: error.message }, { status: 500 });
+    return json(data);
+  }
+  if (resource === 'campaigns') {
+    const row = {
+      name: String(body.name || '').trim().slice(0, 160), description: String(body.description || '').slice(0, 2000),
+      banner_image: String(body.banner_image || ''), product_ids: Array.isArray(body.product_ids) ? body.product_ids : [],
+      active: body.active !== false,
+    };
+    if (!row.name) return json({ error: 'Name is required' }, { status: 400 });
+    row.slug = await uniqueSlug('campaigns', body.slug || row.name);
+    const { data, error } = await s.from('campaigns').insert(row).select().single();
+    if (error) return json({ error: error.message }, { status: 500 });
+    return json(data);
+  }
+  return json({ error: 'Not found' }, { status: 404 });
+}
+
+export async function PUT(req, { params }) {
+  if (!isAdmin(req)) return json({ error: 'Unauthorized' }, { status: 401 });
+  const path = (await params).path || [];
+  const [resource, id] = path;
+  const s = sb();
+  if (!s) return json({ error: 'Database not connected' }, { status: 503 });
+  const body = await req.json().catch(() => ({}));
+
+  if (resource === 'settings' && !id) {
+    for (const [k, v] of Object.entries(body)) {
+      if (SETTING_KEYS.includes(k)) await setSetting(k, v);
+    }
+    return json({ ok: true });
+  }
+  if (resource === 'products' && id) {
+    const p = cleanProduct(body);
+    if (!p.name) return json({ error: 'Name is required' }, { status: 400 });
+    p.slug = await uniqueSlug('products', body.slug || p.name, id);
+    const { data, error } = await s.from('products').update(p).eq('id', id).select().single();
+    if (error) return json({ error: error.message }, { status: 500 });
+    return json(data);
+  }
+  if (resource === 'banners' && id) {
+    const row = {
+      title: String(body.title || '').slice(0, 160), subtitle: String(body.subtitle || '').slice(0, 300),
+      image_url: String(body.image_url || ''), link: String(body.link || '/shop'),
+      active: body.active !== false, sort_order: parseInt(body.sort_order) || 0,
+    };
+    const { data, error } = await s.from('banners').update(row).eq('id', id).select().single();
+    if (error) return json({ error: error.message }, { status: 500 });
+    return json(data);
+  }
+  if (resource === 'campaigns' && id) {
+    const row = {
+      name: String(body.name || '').trim().slice(0, 160), description: String(body.description || '').slice(0, 2000),
+      banner_image: String(body.banner_image || ''), product_ids: Array.isArray(body.product_ids) ? body.product_ids : [],
+      active: body.active !== false,
+    };
+    row.slug = await uniqueSlug('campaigns', body.slug || row.name, id);
+    const { data, error } = await s.from('campaigns').update(row).eq('id', id).select().single();
+    if (error) return json({ error: error.message }, { status: 500 });
+    return json(data);
+  }
+  return json({ error: 'Not found' }, { status: 404 });
+}
+
+export async function PATCH(req, { params }) {
+  if (!isAdmin(req)) return json({ error: 'Unauthorized' }, { status: 401 });
+  const [resource, id] = (await params).path || [];
+  const s = sb();
+  if (!s) return json({ error: 'Database not connected' }, { status: 503 });
+  const body = await req.json().catch(() => ({}));
+  if (resource === 'orders' && id) {
+    if (!STATUSES.includes(body.status)) return json({ error: 'Invalid status' }, { status: 400 });
+    const { data, error } = await s.from('orders').update({ status: body.status, updated_at: new Date().toISOString() }).eq('id', id).select().single();
+    if (error) return json({ error: error.message }, { status: 500 });
+    return json(data);
+  }
+  return json({ error: 'Not found' }, { status: 404 });
+}
+
+export async function DELETE(req, { params }) {
+  if (!isAdmin(req)) return json({ error: 'Unauthorized' }, { status: 401 });
+  const [resource, id] = (await params).path || [];
+  const s = sb();
+  if (!s) return json({ error: 'Database not connected' }, { status: 503 });
+  if (['products', 'banners', 'campaigns'].includes(resource) && id) {
+    const { error } = await s.from(resource).delete().eq('id', id);
+    if (error) return json({ error: error.message }, { status: 500 });
+    return json({ ok: true });
+  }
+  return json({ error: 'Not found' }, { status: 404 });
+}

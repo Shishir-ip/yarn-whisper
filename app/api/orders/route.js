@@ -1,0 +1,56 @@
+import { NextResponse } from 'next/server';
+import { sb } from '@/lib/supabase';
+import { effectivePrice, orderNumber } from '@/lib/utils';
+import { notifyNewOrder } from '@/lib/telegram';
+
+export async function POST(req) {
+  const s = sb();
+  if (!s) return NextResponse.json({ error: 'The shop is being set up — please try again shortly.' }, { status: 503 });
+
+  let body;
+  try { body = await req.json(); } catch { return NextResponse.json({ error: 'Invalid request' }, { status: 400 }); }
+
+  const name = String(body.customer_name || '').trim();
+  const phone = String(body.phone || '').trim();
+  const address = String(body.address || '').trim();
+  const note = String(body.note || '').trim().slice(0, 500);
+  const rawItems = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
+
+  if (name.length < 2) return NextResponse.json({ error: 'Please enter your name' }, { status: 400 });
+  if (!/^(\+?88)?01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ''))) return NextResponse.json({ error: 'Please enter a valid phone number' }, { status: 400 });
+  if (address.length < 10) return NextResponse.json({ error: 'Please enter your full address' }, { status: 400 });
+  if (!rawItems.length) return NextResponse.json({ error: 'Your cart is empty' }, { status: 400 });
+
+  const ids = [...new Set(rawItems.map(i => i.id))];
+  const { data: products, error } = await s.from('products').select('*').in('id', ids).eq('active', true);
+  if (error) return NextResponse.json({ error: 'Could not verify products' }, { status: 500 });
+
+  const items = [];
+  let subtotal = 0, total = 0;
+  for (const ri of rawItems) {
+    const p = products.find(x => x.id === ri.id);
+    if (!p) return NextResponse.json({ error: 'A product in your cart is no longer available. Please refresh your cart.' }, { status: 400 });
+    const qty = Math.max(1, Math.min(99, parseInt(ri.qty) || 1));
+    const price = effectivePrice(p);
+    const variants = {};
+    for (const v of p.variants || []) {
+      const chosen = ri.variants?.[v.name];
+      if (chosen && (v.options || []).includes(chosen)) variants[v.name] = chosen;
+      else if ((v.options || []).length) variants[v.name] = v.options[0];
+    }
+    items.push({ product_id: p.id, name: p.name, image: p.images?.[0] || '', price, original_price: Number(p.price), qty, variants });
+    subtotal += Number(p.price) * qty;
+    total += price * qty;
+  }
+
+  const order = {
+    order_number: orderNumber(), customer_name: name.slice(0, 120), phone: phone.slice(0, 20),
+    address: address.slice(0, 600), note, items, subtotal, savings: subtotal - total, total, status: 'pending',
+  };
+  const { data: inserted, error: insErr } = await s.from('orders').insert(order).select().single();
+  if (insErr) return NextResponse.json({ error: 'Could not place order. Please try again.' }, { status: 500 });
+
+  try { await notifyNewOrder(inserted); } catch (e) { console.error('telegram notify failed', e.message); }
+
+  return NextResponse.json({ ok: true, order_number: inserted.order_number });
+}

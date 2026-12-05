@@ -1,0 +1,52 @@
+import { Suspense } from 'react';
+import { dbList } from '@/lib/supabase';
+import ProductCard from '@/components/ProductCard';
+import ShopToolbar from '@/components/ShopToolbar';
+import Reveal from '@/components/Reveal';
+import { YarnBall, CrochetFlower } from '@/components/YarnDecor';
+import { effectivePrice } from '@/lib/utils';
+
+export const metadata = { title: 'Shop' };
+
+export default async function Shop({ searchParams }) {
+  const sp = await searchParams;
+  const q = (sp.q || '').toLowerCase();
+  const cat = sp.category || '';
+  const sort = sp.sort || 'new';
+
+  let products = await dbList('products', { filter: { active: true } });
+  const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
+  if (cat) products = products.filter(p => p.category === cat);
+  if (q) products = products.filter(p => (p.name + ' ' + p.description + ' ' + p.category).toLowerCase().includes(q));
+  if (sort === 'price-asc') products.sort((a, b) => effectivePrice(a) - effectivePrice(b));
+  else if (sort === 'price-desc') products.sort((a, b) => effectivePrice(b) - effectivePrice(a));
+  else if (sort === 'name') products.sort((a, b) => a.name.localeCompare(b.name));
+
+  return (
+    <div className="page-enter section" style={{ overflow: 'hidden' }}>
+      <YarnBall className="float-a" size={76} style={{ top: 20, right: '3%' }} />
+      <CrochetFlower className="float-b" size={56} style={{ top: 130, left: '2%' }} />
+      <div className="container">
+        <div className="section-head">
+          <span className="script">the collection</span>
+          <h2>Shop All Creations</h2>
+          <p>{products.length} handmade {products.length === 1 ? 'piece' : 'pieces'}{cat ? ' in ' + cat : ''}</p>
+        </div>
+        <Suspense>
+          <ShopToolbar categories={categories} />
+        </Suspense>
+        {products.length ? (
+          <div className="grid-products">
+            {products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 60}><ProductCard product={p} /></Reveal>)}
+          </div>
+        ) : (
+          <div className="empty">
+            <span className="big">🪡</span>
+            <h3>Nothing here yet</h3>
+            <p>{q || cat ? 'Try a different search or category.' : 'New creations are being stitched — check back soon!'}</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

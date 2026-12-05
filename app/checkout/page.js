@@ -1,0 +1,133 @@
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+import { useCart } from '@/components/CartContext';
+import { effectivePrice, tk } from '@/lib/utils';
+import { CrochetFlower } from '@/components/YarnDecor';
+
+export default function CheckoutPage() {
+  const { items, subtotal, total, savings, clear, loaded } = useCart();
+  const [form, setForm] = useState({ name: '', phone: '', address: '', note: '' });
+  const [errors, setErrors] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(null);
+  const [serverErr, setServerErr] = useState('');
+
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const errs = {};
+    if (form.name.trim().length < 2) errs.name = 'Please enter your full name';
+    if (!/^(\+?88)?01[3-9]\d{8}$/.test(form.phone.replace(/[\s-]/g, ''))) errs.phone = 'Enter a valid Bangladeshi number (e.g. 01XXXXXXXXX)';
+    if (form.address.trim().length < 10) errs.address = 'Please enter your full delivery address';
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    setBusy(true); setServerErr('');
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer_name: form.name.trim(), phone: form.phone.trim(),
+          address: form.address.trim(), note: form.note.trim(),
+          items: items.map(i => ({ id: i.id, qty: i.qty, variants: i.variants })),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Something went wrong');
+      setDone(data.order_number);
+      clear();
+    } catch (err) {
+      setServerErr(err.message);
+    } finally { setBusy(false); }
+  };
+
+  if (!loaded) return <div className="section container" />;
+
+  if (done) return (
+    <div className="modal-back" style={{ position: 'fixed' }}>
+      <div className="modal">
+        <span className="big">🧶</span>
+        <h2>Order Placed!</h2>
+        <p style={{ color: '#6d4c35' }}>
+          Thank you for choosing handmade. <strong>We will contact you soon</strong> on your
+          phone number to confirm your order and delivery.
+        </p>
+        <div className="order-num">{done}</div>
+        <p style={{ fontSize: '.85rem', color: '#97765c' }}>
+          Save this order number — you can track your order anytime with it.
+        </p>
+        <div style={{ display: 'grid', gap: 10, marginTop: 18 }}>
+          <Link href={'/track?number=' + done} className="btn">Track My Order</Link>
+          <Link href="/shop" className="btn btn-ghost btn-sm">Continue Shopping</Link>
+        </div>
+      </div>
+    </div>
+  );
+
+  if (items.length === 0) return (
+    <div className="section container empty">
+      <span className="big">🧺</span>
+      <h3>Nothing to check out</h3>
+      <p>Your basket is empty — add something lovely first.</p>
+      <Link href="/shop" className="btn" style={{ marginTop: 18 }}>Go to Shop</Link>
+    </div>
+  );
+
+  return (
+    <div className="page-enter section" style={{ overflow: 'hidden' }}>
+      <CrochetFlower className="float-a" size={70} style={{ top: 30, right: '3%' }} />
+      <div className="container">
+        <div className="section-head">
+          <span className="script">almost yours</span>
+          <h2>Checkout</h2>
+          <p>No account needed — just tell us where to send your handmade piece.</p>
+        </div>
+        <div className="two-col">
+          <form onSubmit={submit} className="adm-form" style={{ marginBottom: 0 }}>
+            <h3>Delivery Details</h3>
+            <div className="field">
+              <label>Full Name *</label>
+              <input value={form.name} onChange={e => set('name', e.target.value)} placeholder="Your name" />
+              {errors.name && <div className="err">{errors.name}</div>}
+            </div>
+            <div className="field">
+              <label>Phone Number *</label>
+              <input value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="01XXXXXXXXX" inputMode="tel" />
+              {errors.phone && <div className="err">{errors.phone}</div>}
+              <div className="hint">We'll call or message this number to confirm your order.</div>
+            </div>
+            <div className="field">
+              <label>Full Delivery Address *</label>
+              <textarea value={form.address} onChange={e => set('address', e.target.value)} placeholder="House, road, area, city, district" />
+              {errors.address && <div className="err">{errors.address}</div>}
+            </div>
+            <div className="field">
+              <label>Order Note (optional)</label>
+              <textarea value={form.note} onChange={e => set('note', e.target.value)} placeholder="Custom colours, gift message, anything we should know…" style={{ minHeight: 70 }} />
+            </div>
+            {serverErr && <div className="err" style={{ marginBottom: 12 }}>{serverErr}</div>}
+            <button className="btn btn-block" disabled={busy}>
+              {busy ? 'Placing your order…' : 'Place Order 🧶'}
+            </button>
+            <p style={{ fontSize: '.82rem', color: '#97765c', marginTop: 12, textAlign: 'center' }}>
+              Payment & delivery are arranged when we contact you. No online payment needed.
+            </p>
+          </form>
+          <div className="summary">
+            <h3>Your Items</h3>
+            {items.map(i => (
+              <div className="summary-row" key={i.key}>
+                <span style={{ maxWidth: '70%' }}>{i.name}{Object.keys(i.variants || {}).length ? ' (' + Object.values(i.variants).join(', ') + ')' : ''} × {i.qty}</span>
+                <span>{tk(effectivePrice(i) * i.qty)}</span>
+              </div>
+            ))}
+            <div className="summary-row" style={{ borderTop: '1px dashed var(--line)', marginTop: 8, paddingTop: 12 }}><span>Subtotal</span><span>{tk(subtotal)}</span></div>
+            {savings > 0 && <div className="summary-row" style={{ color: 'var(--green)' }}><span>You save</span><span>−{tk(savings)}</span></div>}
+            <div className="summary-row total"><span>Total</span><span>{tk(total)}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

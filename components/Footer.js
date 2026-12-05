@@ -1,0 +1,47 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+export default function Footer({ facebook, instagram, whatsapp, email }) {
+  const path = usePathname();
+  if (path.startsWith('/admin')) return null;
+  return (
+    <footer className="footer">
+      <div className="footer-scallop" />
+      <div className="container footer-in">
+        <div>
+          <div className="brand" style={{ marginBottom: 12 }}>
+            <img src="/logo.jpg" alt="Yarn Whisper" style={{ width: 52, height: 52, borderRadius: '50%' }} />
+            <span>
+              <span className="brand-name">Yarn Whisper</span>
+              <span className="script" style={{ display: 'block' }}>Bespoke Crochet Artistry</span>
+            </span>
+          </div>
+          <p style={{ fontSize: '.92rem', maxWidth: 300 }}>
+            Every stitch tells a story. Handmade crochet flowers, clips, keychains and
+            keepsakes — crafted with love in Bangladesh.
+          </p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <Link href="/shop">Shop All</Link>
+          <Link href="/campaigns">Campaigns</Link>
+          <Link href="/track">Track Your Order</Link>
+          <Link href="/faq">FAQ & Policies</Link>
+        </div>
+        <div>
+          <h4>Connect</h4>
+          <Link href="/about">Our Story</Link>
+          <Link href="/contact">Contact Us</Link>
+          {facebook ? <a href={facebook} target="_blank" rel="noopener">Facebook Page</a> : null}
+          {instagram ? <a href={instagram} target="_blank" rel="noopener">Instagram</a> : null}
+          {whatsapp ? <a href={'https://wa.me/' + whatsapp.replace(/\D/g, '')} target="_blank" rel="noopener">WhatsApp</a> : null}
+          {email ? <a href={'mailto:' + email}>{email}</a> : null}
+        </div>
+      </div>
+      <div className="footer-bottom">
+        © {new Date().getFullYear()} Yarn Whisper · Handmade with love, one stitch at a time 🧶
+      </div>
+    </footer>
+  );
+}

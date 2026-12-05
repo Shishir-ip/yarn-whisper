@@ -1,0 +1,92 @@
+'use client';
+import { Fragment, useEffect, useState } from 'react';
+import { adm } from '@/components/AdminBits';
+import { useCart } from '@/components/CartContext';
+import { STATUSES, STATUS_META, tk } from '@/lib/utils';
+
+export default function AdminOrders() {
+  const { toast } = useCart();
+  const [list, setList] = useState(null);
+  const [filter, setFilter] = useState('all');
+  const [openId, setOpenId] = useState(null);
+
+  const load = () => adm('orders').then(setList).catch(e => toast(e.message));
+  useEffect(() => { load(); }, []);
+
+  const setStatus = async (o, status) => {
+    try {
+      await adm('orders/' + o.id, { method: 'PATCH', body: { status } });
+      toast(`${o.order_number} → ${status} ✓`);
+      setList(l => l.map(x => x.id === o.id ? { ...x, status } : x));
+    } catch (e) { toast(e.message); }
+  };
+
+  const shown = (list || []).filter(o => filter === 'all' || o.status === filter);
+
+  return (
+    <>
+      <div className="admin-head"><h1>Orders {list ? `(${list.length})` : ''}</h1></div>
+      <div className="toolbar">
+        <button className={'chip' + (filter === 'all' ? ' on' : '')} onClick={() => setFilter('all')}>All</button>
+        {STATUSES.map(s => (
+          <button key={s} className={'chip' + (filter === s ? ' on' : '')} onClick={() => setFilter(s)}>
+            {STATUS_META[s].icon} {s} {list ? `(${list.filter(o => o.status === s).length})` : ''}
+          </button>
+        ))}
+      </div>
+      {!list ? <div className="empty"><span className="big">🧺</span><h3>Loading…</h3></div> : shown.length === 0 ? (
+        <div className="empty"><span className="big">🧺</span><h3>No orders {filter !== 'all' ? 'with this status' : 'yet'}</h3></div>
+      ) : (
+        <div className="table-wrap">
+          <table className="adm">
+            <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+              {shown.map(o => (
+                <Fragment key={o.id}>
+                  <tr>
+                    <td><strong>{o.order_number}</strong></td>
+                    <td>{o.customer_name}<br /><span style={{ fontSize: '.82rem', color: '#97765c' }}>{o.phone}</span></td>
+                    <td>{(o.items || []).reduce((a, i) => a + i.qty, 0)} pcs</td>
+                    <td><strong>{tk(o.total)}</strong></td>
+                    <td>
+                      <select value={o.status} onChange={e => setStatus(o, e.target.value)}
+                        style={{ border: '1.5px solid var(--line)', borderRadius: 999, padding: '6px 12px', background: 'var(--paper)', fontWeight: 700 }}>
+                        {STATUSES.map(s => <option key={s} value={s}>{STATUS_META[s].label}</option>)}
+                      </select>
+                    </td>
+                    <td style={{ whiteSpace: 'nowrap' }}>{new Date(o.created_at).toLocaleDateString('en-GB')}<br /><span style={{ fontSize: '.8rem', color: '#97765c' }}>{new Date(o.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span></td>
+                    <td><button className="btn btn-ghost btn-sm" onClick={() => setOpenId(openId === o.id ? null : o.id)}>{openId === o.id ? 'Hide' : 'Details'}</button></td>
+                  </tr>
+                  {openId === o.id && (
+                    <tr>
+                      <td colSpan={7} style={{ background: '#fbf6ec' }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, padding: '8px 4px' }}>
+                          <div>
+                            <strong>🧶 Items</strong>
+                            {(o.items || []).map((i, k) => (
+                              <div key={k} style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 8 }}>
+                                {i.image && <img className="thumb" src={i.image} alt="" />}
+                                <span>{i.name}{i.variants && Object.keys(i.variants).length ? ' (' + Object.entries(i.variants).map(([a, b]) => `${a}: ${b}`).join(', ') + ')' : ''} × {i.qty} — <strong>{tk(i.price * i.qty)}</strong></span>
+                              </div>
+                            ))}
+                            <div style={{ marginTop: 8, fontSize: '.88rem', color: '#97765c' }}>Subtotal {tk(o.subtotal)} · Savings {tk(o.savings)}</div>
+                          </div>
+                          <div>
+                            <strong>📍 Delivery</strong>
+                            <p style={{ marginTop: 6 }}>{o.address}</p>
+                            <p style={{ marginTop: 6 }}>📞 <a href={'tel:' + o.phone} style={{ color: 'var(--brown)', fontWeight: 700 }}>{o.phone}</a></p>
+                            {o.note && <p style={{ marginTop: 6 }}>📝 {o.note}</p>}
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}
