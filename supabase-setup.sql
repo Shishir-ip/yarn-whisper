@@ -60,6 +60,13 @@ create table if not exists settings (
   value jsonb
 );
 
+-- API access: service role (server) gets full access; RLS keeps anon/authenticated out.
+grant usage on schema public to service_role, anon, authenticated;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
+
 -- Lock everything down: only the server (service role key) can touch data.
 alter table products enable row level security;
 alter table banners enable row level security;
