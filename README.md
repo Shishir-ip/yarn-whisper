@@ -3,6 +3,12 @@
 E-commerce website for the Yarn Whisper handmade crochet brand.
 Built with Next.js + Supabase, deployed on Vercel, with Telegram bot order notifications.
 
+## Live
+- **Website:** https://yarn-whisper.vercel.app
+- **Admin studio:** https://yarn-whisper.vercel.app/admin (password set via `ADMIN_PASSWORD` env var)
+- **Order tracking:** https://yarn-whisper.vercel.app/track — recent orders are also saved on the customer's device
+- **Telegram bot:** @yarn_whisper_page_2004_bot (send `/start` to receive order notifications)
+
 ## Features
 - Warm cream & brown brand theme with yarn-ball / crochet-flower decorations and smooth animations
 - Home with rotating campaign banners, categories, featured & new products
