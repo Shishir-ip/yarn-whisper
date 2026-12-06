@@ -72,11 +72,11 @@ export default function AdminBanners() {
               {list.map(b => (
                 <tr key={b.id}>
                   <td><img className="thumb" style={{ width: 90, height: 46 }} src={b.image_url} alt="" /></td>
-                  <td><strong>{b.title || '(no title)'}</strong><br /><span style={{ fontSize: '.82rem', color: '#97765c' }}>{b.subtitle}</span></td>
-                  <td>{b.link}</td>
-                  <td>{b.sort_order}</td>
-                  <td><span className={'status-pill ' + (b.active ? 'st-delivered' : 'st-cancelled')}>{b.active ? 'Live' : 'Hidden'}</span></td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
+                  <td data-label="Title"><strong>{b.title || '(no title)'}</strong><br /><span style={{ fontSize: '.82rem', color: '#97765c' }}>{b.subtitle}</span></td>
+                  <td data-label="Link">{b.link}</td>
+                  <td data-label="Order">{b.sort_order}</td>
+                  <td data-label="Status"><span className={'status-pill ' + (b.active ? 'st-delivered' : 'st-cancelled')}>{b.active ? 'Live' : 'Hidden'}</span></td>
+                  <td data-label="" style={{ whiteSpace: 'nowrap' }}>
                     <button className="btn btn-ghost btn-sm" onClick={() => setEditing({ ...b })}>Edit</button>{' '}
                     <button className="btn btn-danger btn-sm" onClick={() => del(b)}>Delete</button>
                   </td>

@@ -32,11 +32,11 @@ export default function AdminDashboard() {
             <tbody>
               {stats.recent.map(o => (
                 <tr key={o.id}>
-                  <td><strong>{o.order_number}</strong></td>
-                  <td>{o.customer_name}</td>
-                  <td>{tk(o.total)}</td>
-                  <td><span className={'status-pill st-' + o.status}>{STATUS_META[o.status]?.label || o.status}</span></td>
-                  <td>{new Date(o.created_at).toLocaleDateString('en-GB')}</td>
+                  <td data-label="Order"><strong>{o.order_number}</strong></td>
+                  <td data-label="Customer">{o.customer_name}</td>
+                  <td data-label="Total">{tk(o.total)}</td>
+                  <td data-label="Status"><span className={'status-pill st-' + o.status}>{STATUS_META[o.status]?.label || o.status}</span></td>
+                  <td data-label="Date">{new Date(o.created_at).toLocaleDateString('en-GB')}</td>
                 </tr>
               ))}
             </tbody>

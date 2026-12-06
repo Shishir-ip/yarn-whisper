@@ -92,11 +92,11 @@ export default function AdminCampaigns() {
               {list.map(c => (
                 <tr key={c.id}>
                   <td><img className="thumb" style={{ width: 90, height: 46 }} src={c.banner_image || '/cover.jpg'} alt="" /></td>
-                  <td><strong>{c.name}</strong></td>
-                  <td>{(c.product_ids || []).length}</td>
-                  <td><a href={'/campaigns/' + c.slug} target="_blank" style={{ color: 'var(--brown)', fontWeight: 700 }}>/campaigns/{c.slug}</a></td>
-                  <td><span className={'status-pill ' + (c.active ? 'st-delivered' : 'st-cancelled')}>{c.active ? 'Live' : 'Hidden'}</span></td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
+                  <td data-label="Name"><strong>{c.name}</strong></td>
+                  <td data-label="Products">{(c.product_ids || []).length}</td>
+                  <td data-label="Page"><a href={'/campaigns/' + c.slug} target="_blank" style={{ color: 'var(--brown)', fontWeight: 700 }}>/campaigns/{c.slug}</a></td>
+                  <td data-label="Status"><span className={'status-pill ' + (c.active ? 'st-delivered' : 'st-cancelled')}>{c.active ? 'Live' : 'Hidden'}</span></td>
+                  <td data-label="" style={{ whiteSpace: 'nowrap' }}>
                     <button className="btn btn-ghost btn-sm" onClick={() => setEditing({ ...c, product_ids: c.product_ids || [] })}>Edit</button>{' '}
                     <button className="btn btn-danger btn-sm" onClick={() => del(c)}>Delete</button>
                   </td>

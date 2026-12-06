@@ -43,9 +43,10 @@ export default function AdminLayout({ children }) {
   return (
     <div className="admin-body">
       <div className="admin-mobile-bar">
-        <button onClick={() => setOpen(o => !o)}>{open ? '✕' : '☰'}</button>
+        <button onClick={() => setOpen(o => !o)} aria-label="Menu">{open ? '✕' : '☰'}</button>
         <strong>Yarn Whisper Admin</strong>
       </div>
+      {open && <div className="admin-backdrop" onClick={() => setOpen(false)} />}
       <div className="admin-shell">
         {side}
         <div className="admin-main page-enter">{children}</div>

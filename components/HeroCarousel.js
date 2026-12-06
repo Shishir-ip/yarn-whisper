@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 export default function HeroCarousel({ banners, heroTitle, heroSubtitle }) {
@@ -9,14 +9,21 @@ export default function HeroCarousel({ banners, heroTitle, heroSubtitle }) {
     subtitle: heroSubtitle || 'Handmade flowers, clips, keychains and keepsakes — crocheted stitch by stitch, just for you.',
   }];
   const [i, setI] = useState(0);
+  const touchX = useRef(null);
   useEffect(() => {
     if (slides.length < 2) return;
     const t = setInterval(() => setI(x => (x + 1) % slides.length), 5500);
     return () => clearInterval(t);
   }, [slides.length]);
+  const swipe = (e) => {
+    if (touchX.current == null || slides.length < 2) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    if (Math.abs(dx) > 40) setI(x => (x + (dx < 0 ? 1 : slides.length - 1)) % slides.length);
+    touchX.current = null;
+  };
   return (
     <section className="hero">
-      <div className="hero-carousel">
+      <div className="hero-carousel" onTouchStart={e => { touchX.current = e.touches[0].clientX; }} onTouchEnd={swipe}>
         {slides.map((b, idx) => (
           <div key={b.id} className={'hero-slide' + (idx === i ? ' on' : '')}>
             <img src={b.image_url} alt={b.title || 'Yarn Whisper'} />

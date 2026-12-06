@@ -59,6 +59,7 @@ export default async function Home() {
               </Reveal>
             ))}
           </div>
+          <div className="swipe-hint">swipe to explore →</div>
         </div>
       </section>
 

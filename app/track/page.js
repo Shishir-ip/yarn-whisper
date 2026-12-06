@@ -72,6 +72,83 @@ function TrackInner() {
   );
 }
 
+function RecentOrders() {
+  const [list, setList] = useState(null);
+  const [live, setLive] = useState({});
+  const [openNum, setOpenNum] = useState(null);
+
+  useEffect(() => {
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem('yw_recent_orders') || '[]'); } catch {}
+    setList(saved);
+    saved.forEach(async (o) => {
+      try {
+        const res = await fetch('/api/track?number=' + encodeURIComponent(o.number));
+        const d = res.ok ? await res.json() : { status: 'unknown' };
+        setLive(m => ({ ...m, [o.number]: d }));
+      } catch { setLive(m => ({ ...m, [o.number]: { status: 'unknown' } })); }
+    });
+  }, []);
+
+  if (!list || !list.length) return null;
+  const flow = STATUSES.filter(s => s !== 'cancelled');
+
+  return (
+    <div className="recent-wrap">
+      <div className="recent-head">
+        <span className="script">saved on this device</span>
+        <h3>Your Recent Orders</h3>
+      </div>
+      {list.map((o, k) => {
+        const d = live[o.number];
+        const status = d?.status;
+        const idx = status ? flow.indexOf(status) : -1;
+        const open = openNum === o.number;
+        return (
+          <div className="recent-card" key={o.number} style={{ animationDelay: (k * 60) + 'ms' }}>
+            <button className="recent-top" onClick={() => setOpenNum(open ? null : o.number)} aria-expanded={open}>
+              <span className="recent-num">{o.number}</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                {status && status !== 'unknown'
+                  ? <span className={'status-pill st-' + status}>{STATUS_META[status]?.label || status}</span>
+                  : <span className="status-pill" style={{ background: 'var(--cream-2)', color: '#97765c' }}>{status === 'unknown' ? 'Not found' : 'Checking…'}</span>}
+                <span className={'chev' + (open ? ' open' : '')}>▼</span>
+              </span>
+            </button>
+            <div className="recent-meta">
+              <span>{new Date(o.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · {o.items.reduce((a, i) => a + i.qty, 0)} pcs</span>
+              <strong style={{ color: 'var(--brown)' }}>{tk(o.total)}</strong>
+            </div>
+            {open && (
+              <div className="recent-body">
+                <div className="recent-items">
+                  {o.items.map((i, j) => (
+                    <span key={j}>• {i.name}{i.variants && Object.keys(i.variants).length ? ' (' + Object.values(i.variants).join(', ') + ')' : ''} × {i.qty}</span>
+                  ))}
+                </div>
+                {status === 'cancelled' ? (
+                  <p style={{ marginTop: 12, fontSize: '.88rem', color: 'var(--red)' }}>✖️ {STATUS_META.cancelled.desc} Contact us if you have questions.</p>
+                ) : status && status !== 'unknown' ? (
+                  <div className="timeline">
+                    {flow.map((s, j) => (
+                      <div key={s} className={'tl-step' + (j <= idx ? ' done' : '') + (j === idx ? ' current' : '')}>
+                        <span className="dot">{j <= idx ? STATUS_META[s].icon : '·'}</span>
+                        <h4>{STATUS_META[s].label}</h4>
+                        <p>{STATUS_META[s].desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <p className="recent-empty">Stored only in this browser · view-only · status updates live</p>
+    </div>
+  );
+}
+
 export default function TrackPage() {
   return (
     <div className="page-enter section" style={{ overflow: 'hidden' }}>
@@ -80,9 +157,10 @@ export default function TrackPage() {
         <div className="section-head">
           <span className="script">where is my piece?</span>
           <h2>Track Your Order</h2>
-          <p>Enter the order number you received when placing your order.</p>
+          <p>Enter your order number — or open a recent order below.</p>
         </div>
         <Suspense><TrackInner /></Suspense>
+        <RecentOrders />
       </div>
     </div>
   );

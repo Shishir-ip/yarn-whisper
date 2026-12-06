@@ -29,10 +29,12 @@ export default function ShopToolbar({ categories }) {
         <option value="price-desc">Price: high → low</option>
         <option value="name">Name A–Z</option>
       </select>
-      <button className={'chip' + (!cat ? ' on' : '')} onClick={() => go({ category: '' })}>All</button>
-      {categories.map(c => (
-        <button key={c} className={'chip' + (cat === c ? ' on' : '')} onClick={() => go({ category: c })}>{c}</button>
-      ))}
+      <div className="chips-scroll">
+        <button className={'chip' + (!cat ? ' on' : '')} onClick={() => go({ category: '' })}>All</button>
+        {categories.map(c => (
+          <button key={c} className={'chip' + (cat === c ? ' on' : '')} onClick={() => go({ category: c })}>{c}</button>
+        ))}
+      </div>
     </div>
   );
 }

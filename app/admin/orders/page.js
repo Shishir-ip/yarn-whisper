@@ -44,22 +44,22 @@ export default function AdminOrders() {
               {shown.map(o => (
                 <Fragment key={o.id}>
                   <tr>
-                    <td><strong>{o.order_number}</strong></td>
-                    <td>{o.customer_name}<br /><span style={{ fontSize: '.82rem', color: '#97765c' }}>{o.phone}</span></td>
-                    <td>{(o.items || []).reduce((a, i) => a + i.qty, 0)} pcs</td>
-                    <td><strong>{tk(o.total)}</strong></td>
-                    <td>
+                    <td data-label="Order"><strong>{o.order_number}</strong></td>
+                    <td data-label="Customer">{o.customer_name}<br /><span style={{ fontSize: '.82rem', color: '#97765c' }}>{o.phone}</span></td>
+                    <td data-label="Items">{(o.items || []).reduce((a, i) => a + i.qty, 0)} pcs</td>
+                    <td data-label="Total"><strong>{tk(o.total)}</strong></td>
+                    <td data-label="Status">
                       <select value={o.status} onChange={e => setStatus(o, e.target.value)}
                         style={{ border: '1.5px solid var(--line)', borderRadius: 999, padding: '6px 12px', background: 'var(--paper)', fontWeight: 700 }}>
                         {STATUSES.map(s => <option key={s} value={s}>{STATUS_META[s].label}</option>)}
                       </select>
                     </td>
-                    <td style={{ whiteSpace: 'nowrap' }}>{new Date(o.created_at).toLocaleDateString('en-GB')}<br /><span style={{ fontSize: '.8rem', color: '#97765c' }}>{new Date(o.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span></td>
-                    <td><button className="btn btn-ghost btn-sm" onClick={() => setOpenId(openId === o.id ? null : o.id)}>{openId === o.id ? 'Hide' : 'Details'}</button></td>
+                    <td data-label="Date" style={{ whiteSpace: 'nowrap' }}>{new Date(o.created_at).toLocaleDateString('en-GB')}<br /><span style={{ fontSize: '.8rem', color: '#97765c' }}>{new Date(o.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span></td>
+                    <td data-label=""><button className="btn btn-ghost btn-sm" onClick={() => setOpenId(openId === o.id ? null : o.id)}>{openId === o.id ? 'Hide' : 'Details'}</button></td>
                   </tr>
                   {openId === o.id && (
                     <tr>
-                      <td colSpan={7} style={{ background: '#fbf6ec' }}>
+                      <td colSpan={7} className="detail-cell" style={{ background: '#fbf6ec' }}>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, padding: '8px 4px' }}>
                           <div>
                             <strong>🧶 Items</strong>

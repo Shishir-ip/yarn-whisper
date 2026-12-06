@@ -97,12 +97,12 @@ export default function AdminProducts() {
               {list.map(p => (
                 <tr key={p.id}>
                   <td><img className="thumb" src={p.images?.[0] || '/logo.jpg'} alt="" /></td>
-                  <td><strong>{p.name}</strong>{p.featured && <span title="Featured"> ⭐</span>}</td>
-                  <td>{p.category}</td>
-                  <td>{tk(effectivePrice(p))}{p.discount_percent > 0 && <span style={{ color: 'var(--terra)', fontSize: '.8rem' }}> (-{p.discount_percent}%)</span>}</td>
-                  <td>{p.stock === null ? '∞' : p.stock}</td>
-                  <td><span className={'status-pill ' + (p.active ? 'st-delivered' : 'st-cancelled')}>{p.active ? 'Live' : 'Hidden'}</span></td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
+                  <td data-label="Name"><strong>{p.name}</strong>{p.featured && <span title="Featured"> ⭐</span>}</td>
+                  <td data-label="Category">{p.category}</td>
+                  <td data-label="Price">{tk(effectivePrice(p))}{p.discount_percent > 0 && <span style={{ color: 'var(--terra)', fontSize: '.8rem' }}> (-{p.discount_percent}%)</span>}</td>
+                  <td data-label="Stock">{p.stock === null ? '∞' : p.stock}</td>
+                  <td data-label="Status"><span className={'status-pill ' + (p.active ? 'st-delivered' : 'st-cancelled')}>{p.active ? 'Live' : 'Hidden'}</span></td>
+                  <td data-label="" style={{ whiteSpace: 'nowrap' }}>
                     <button className="btn btn-ghost btn-sm" onClick={() => setEditing({ ...p, stock: p.stock ?? '' })}>Edit</button>{' '}
                     <button className="btn btn-danger btn-sm" onClick={() => del(p)}>Delete</button>
                   </td>

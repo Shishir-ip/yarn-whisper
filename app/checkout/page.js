@@ -35,6 +35,15 @@ export default function CheckoutPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Something went wrong');
+      try {
+        const prev = JSON.parse(localStorage.getItem('yw_recent_orders') || '[]');
+        const entry = {
+          number: data.order_number, date: new Date().toISOString(), total,
+          name: form.name.trim(),
+          items: items.map(i => ({ name: i.name, qty: i.qty, variants: i.variants })),
+        };
+        localStorage.setItem('yw_recent_orders', JSON.stringify([entry, ...prev.filter(x => x.number !== entry.number)].slice(0, 10)));
+      } catch {}
       setDone(data.order_number);
       clear();
     } catch (err) {
@@ -47,6 +56,13 @@ export default function CheckoutPage() {
   if (done) return (
     <div className="modal-back" style={{ position: 'fixed' }}>
       <div className="modal">
+        <div className="confetti" aria-hidden="true">
+          {Array.from({ length: 14 }).map((_, k) => (
+            <span key={k} style={{ left: (k * 7.2 + 2) + '%', animationDelay: (k * 0.22) + 's', animationDuration: (2.8 + (k % 5) * 0.5) + 's' }}>
+              {['🌸', '🧶', '✨', '🎀', '💛'][k % 5]}
+            </span>
+          ))}
+        </div>
         <span className="big">🧶</span>
         <h2>Order Placed!</h2>
         <p style={{ color: '#6d4c35' }}>
@@ -55,7 +71,7 @@ export default function CheckoutPage() {
         </p>
         <div className="order-num">{done}</div>
         <p style={{ fontSize: '.85rem', color: '#97765c' }}>
-          Save this order number — you can track your order anytime with it.
+          Saved on this device — find it anytime under <strong>Track Order → Your Recent Orders</strong>.
         </p>
         <div style={{ display: 'grid', gap: 10, marginTop: 18 }}>
           <Link href={'/track?number=' + done} className="btn">Track My Order</Link>

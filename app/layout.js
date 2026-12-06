@@ -3,6 +3,7 @@ import './globals.css';
 import { CartProvider } from '@/components/CartContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { ScrollProgress, BackToTop } from '@/components/Effects';
 import { getSettings } from '@/lib/supabase';
 
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair', display: 'swap' });
@@ -23,9 +24,11 @@ export default async function RootLayout({ children }) {
     <html lang="en" className={`${playfair.variable} ${parisienne.variable} ${nunito.variable}`}>
       <body>
         <CartProvider>
+          <ScrollProgress />
           <Header announcement={s.announcement || ''} />
           <main>{children}</main>
           <Footer facebook={s.facebook_url} instagram={s.instagram_url} whatsapp={s.whatsapp} email={s.contact_email} />
+          <BackToTop />
         </CartProvider>
       </body>
     </html>

@@ -40,7 +40,7 @@ export default function CartPage() {
                     </div>
                     <button className="rm" onClick={() => removeItem(i.key)}>Remove</button>
                   </div>
-                  <div className="right" style={{ display: 'grid', gap: 8, justifyItems: 'end' }}>
+                  <div className="right">
                     <div className="qty">
                       <button onClick={() => setQty(i.key, i.qty - 1)}>−</button>
                       <span>{i.qty}</span>
