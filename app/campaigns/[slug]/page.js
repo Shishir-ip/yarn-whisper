@@ -3,6 +3,21 @@ import { sb, dbList } from '@/lib/supabase';
 import ProductCard from '@/components/ProductCard';
 import Reveal from '@/components/Reveal';
 import Empty from '@/components/Empty';
+import Img from '@/components/Img';
+
+export const revalidate = 60;
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const s = sb();
+  const { data } = s ? await s.from('campaigns').select('name,description,banner_image').eq('slug', slug).maybeSingle() : { data: null };
+  if (!data) return {};
+  return {
+    title: data.name,
+    description: (data.description || '').slice(0, 160) || 'A limited handmade crochet collection from Yarn Whisper.',
+    openGraph: { images: [data.banner_image || '/cover.jpg'] },
+  };
+}
 
 export default async function CampaignPage({ params }) {
   const { slug } = await params;
@@ -21,7 +36,7 @@ export default async function CampaignPage({ params }) {
     <div className="page-enter section">
       <div className="container">
         <div className="camp-hero">
-          <img src={campaign.banner_image || '/cover.jpg'} alt={campaign.name} />
+          <Img src={campaign.banner_image || '/cover.jpg'} alt={campaign.name} width={1696} height={624} sizes="100vw" />
           <div className="overlay">
             <span className="script" style={{ color: '#e8c9a8', fontSize: '1.5rem' }}>limited collection</span>
             <h1>{campaign.name}</h1>

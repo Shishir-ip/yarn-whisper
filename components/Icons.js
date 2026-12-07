@@ -31,6 +31,7 @@ const PATHS = {
   star: <path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 9.7l5.4-.8L12 4Z" />,
   external: <><path d="M9 5H5v14h14v-4" /><path d="M14 5h5v5M19 5l-9 9" /></>,
   mail: <><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m4.5 7 7.5 6 7.5-6" /></>,
+  download: <><path d="M12 4v11m-5-4 5 5 5-5" /><path d="M4.5 19.5h15" /></>,
 };
 
 export function Icon({ name, size = 18, strokeWidth = 1.5, className = '', style }) {

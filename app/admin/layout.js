@@ -11,6 +11,7 @@ const NAV = [
   ['/admin/products', 'yarn', 'Products'],
   ['/admin/banners', 'image', 'Banners'],
   ['/admin/campaigns', 'bow', 'Campaigns'],
+  ['/admin/coupons', 'tag', 'Coupons'],
   ['/admin/settings', 'settings', 'Settings'],
 ];
 

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { sb } from '@/lib/supabase';
 import { effectivePrice, orderNumber } from '@/lib/utils';
 import { notifyNewOrder } from '@/lib/telegram';
+import { validateCoupon } from '@/lib/coupons';
 
 export async function POST(req) {
   const s = sb();
@@ -43,12 +44,29 @@ export async function POST(req) {
     total += price * qty;
   }
 
+  let couponCode = '', couponDiscount = 0;
+  if (body.coupon_code) {
+    const r = await validateCoupon(body.coupon_code, total);
+    if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 });
+    couponCode = r.coupon.code;
+    couponDiscount = r.discount;
+    total -= couponDiscount;
+  }
+
   const order = {
     order_number: orderNumber(), customer_name: name.slice(0, 120), phone: phone.slice(0, 20),
-    address: address.slice(0, 600), note, items, subtotal, savings: subtotal - total, total, status: 'pending',
+    address: address.slice(0, 600), note, items, subtotal, savings: subtotal - total,
+    coupon_code: couponCode, coupon_discount: couponDiscount, total, status: 'pending',
   };
   const { data: inserted, error: insErr } = await s.from('orders').insert(order).select().single();
   if (insErr) return NextResponse.json({ error: 'Could not place order. Please try again.' }, { status: 500 });
+
+  if (couponCode) {
+    try {
+      const { data: c } = await s.from('coupons').select('used_count').eq('code', couponCode).maybeSingle();
+      if (c) await s.from('coupons').update({ used_count: c.used_count + 1 }).eq('code', couponCode);
+    } catch (e) { console.error('coupon count failed', e.message); }
+  }
 
   try { await notifyNewOrder(inserted); } catch (e) { console.error('telegram notify failed', e.message); }
 

@@ -3,8 +3,10 @@ import { dbList } from '@/lib/supabase';
 import Reveal from '@/components/Reveal';
 import Empty from '@/components/Empty';
 import { CrochetFlower } from '@/components/YarnDecor';
+import Img from '@/components/Img';
 
-export const metadata = { title: 'Campaigns' };
+export const metadata = { title: 'Campaigns', description: 'Limited crochet collections and seasonal offers from Yarn Whisper — handmade flowers, clips and keepsakes.' };
+export const revalidate = 60;
 
 export default async function Campaigns() {
   const campaigns = await dbList('campaigns', { filter: { active: true } });
@@ -22,7 +24,7 @@ export default async function Campaigns() {
             {campaigns.map((c, i) => (
               <Reveal key={c.id} delay={i * 80}>
                 <Link href={'/campaigns/' + c.slug} className="camp-card" style={{ display: 'block' }}>
-                  <div className="img"><img src={c.banner_image || '/cover.jpg'} alt={c.name} /></div>
+                  <div className="img"><Img src={c.banner_image || '/cover.jpg'} alt={c.name} width={1696} height={624} sizes="(max-width: 720px) 100vw, 380px" /></div>
                   <div className="body">
                     <h3>{c.name}</h3>
                     <p style={{ color: '#8a6a52', fontSize: '.93rem', margin: '8px 0 14px' }}>{c.description}</p>

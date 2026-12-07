@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import Img from './Img';
 
 export default function HeroCarousel({ banners, heroTitle, heroSubtitle }) {
   const slides = banners.length ? banners : [{
@@ -35,7 +36,7 @@ export default function HeroCarousel({ banners, heroTitle, heroSubtitle }) {
               </div>
             </div>
             <div className="hero-media">
-              <img src={b.image_url} alt={b.title || 'Yarn Whisper'} />
+              <Img src={b.image_url} alt={b.title || 'Yarn Whisper'} width={1696} height={624} sizes="(max-width: 720px) 100vw, 56vw" priority={idx === 0} />
             </div>
           </div>
         ))}

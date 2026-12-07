@@ -12,6 +12,9 @@ create table if not exists products (
   variants jsonb not null default '[]',
   category text default 'Other',
   stock int,
+  material text default '',
+  size text default '',
+  care text default '',
   active boolean not null default true,
   featured boolean not null default false,
   created_at timestamptz not null default now()
@@ -49,10 +52,23 @@ create table if not exists orders (
   items jsonb not null default '[]',
   subtotal numeric not null default 0,
   savings numeric not null default 0,
+  coupon_code text default '',
+  coupon_discount numeric not null default 0,
   total numeric not null default 0,
   status text not null default 'pending',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
+);
+
+create table if not exists coupons (
+  id uuid primary key default gen_random_uuid(),
+  code text unique not null,
+  percent_off int not null default 10,
+  min_order numeric not null default 0,
+  usage_limit int,
+  used_count int not null default 0,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
 );
 
 create table if not exists settings (
@@ -72,6 +88,7 @@ alter table products enable row level security;
 alter table banners enable row level security;
 alter table campaigns enable row level security;
 alter table orders enable row level security;
+alter table coupons enable row level security;
 alter table settings enable row level security;
 
 -- Public bucket for product photos uploaded from the admin panel.

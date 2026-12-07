@@ -24,7 +24,7 @@ export function CartProvider({ children }) {
     setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 2600);
   }, []);
 
-  const addItem = useCallback((product, variants = {}, qty = 1) => {
+  const addItem = useCallback((product, variants = {}, qty = 1, silent = false) => {
     const key = product.id + '|' + JSON.stringify(variants);
     setItems(prev => {
       const found = prev.find(i => i.key === key);
@@ -36,7 +36,7 @@ export function CartProvider({ children }) {
         variants, qty,
       }];
     });
-    toast('Added to cart');
+    if (!silent) toast('Added to cart');
   }, [toast]);
 
   const removeItem = useCallback(key => setItems(prev => prev.filter(i => i.key !== key)), []);

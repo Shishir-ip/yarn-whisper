@@ -6,7 +6,7 @@ import { effectivePrice, tk } from '@/lib/utils';
 import { Icon } from '@/components/Icons';
 import Empty from '@/components/Empty';
 
-const EMPTY = { name: '', category: 'Flowers', price: '', discount_percent: 0, stock: '', description: '', images: [], variants: [], active: true, featured: false };
+const EMPTY = { name: '', category: 'Flowers', price: '', discount_percent: 0, stock: '', description: '', material: '', size: '', care: '', images: [], variants: [], active: true, featured: false };
 const CATS = ['Flowers', 'Clips', 'Keychains', 'Amigurumi', 'Home Decor', 'Accessories', 'Other'];
 
 export default function AdminProducts() {
@@ -66,7 +66,10 @@ export default function AdminProducts() {
               <Toggle checked={editing.active} onChange={v => setEditing({ ...editing, active: v })} label="Visible in shop" />
               <Toggle checked={editing.featured} onChange={v => setEditing({ ...editing, featured: v })} label="Featured" />
             </div>
-            <div className="field full"><label>Description</label><textarea value={editing.description} onChange={e => setEditing({ ...editing, description: e.target.value })} placeholder="Tell the story of this piece — materials, size, care…" /></div>
+            <div className="field full"><label>Description</label><textarea value={editing.description} onChange={e => setEditing({ ...editing, description: e.target.value })} placeholder="Tell the story of this piece…" /></div>
+            <div className="field"><label>Material (optional)</label><input value={editing.material || ''} onChange={e => setEditing({ ...editing, material: e.target.value })} placeholder="Premium soft cotton blend" /></div>
+            <div className="field"><label>Size (optional)</label><input value={editing.size || ''} onChange={e => setEditing({ ...editing, size: e.target.value })} placeholder="Approx. 25 cm tall" /></div>
+            <div className="field full"><label>Care instructions (optional — a sensible default is shown if empty)</label><textarea value={editing.care || ''} onChange={e => setEditing({ ...editing, care: e.target.value })} placeholder="Hand wash gently in cool water…" style={{ minHeight: 60 }} /></div>
             <div className="field full"><label>Photos (upload directly, or paste links to save database storage)</label>
               <ImagePicker images={editing.images} onChange={imgs => setEditing({ ...editing, images: imgs })} toast={toast} />
             </div>

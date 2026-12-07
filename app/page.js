@@ -6,6 +6,9 @@ import Reveal from '@/components/Reveal';
 import Empty from '@/components/Empty';
 import { Icon } from '@/components/Icons';
 import { YarnBall, CrochetFlower, ThreadLine } from '@/components/YarnDecor';
+import Img from '@/components/Img';
+
+export const revalidate = 60;
 
 const CATS = [
   ['Flowers', 'flower'],
@@ -37,16 +40,21 @@ export default async function Home() {
     <div className="page-enter">
       <HeroCarousel banners={banners} heroTitle={settings.hero_title} heroSubtitle={settings.hero_subtitle} />
 
-      <div className="container cat-strip">
-        <nav className="cat-chips" aria-label="Shop by category">
-          {CATS.map(([name, icon]) => (
-            <Link key={name} href={'/shop?category=' + encodeURIComponent(name)} className="cat-chip">
-              <Icon name={icon} size={16} />
-              {name}
-            </Link>
-          ))}
-        </nav>
-      </div>
+      {ordered.length > 0 && (
+        <div className="container cat-strip">
+          <nav className="cat-chips" aria-label="Shop by category">
+            {ordered.map(name => {
+              const meta = CATS.find(([n]) => n === name);
+              return (
+                <Link key={name} href={'/shop?category=' + encodeURIComponent(name)} className="cat-chip">
+                  <Icon name={meta?.[1] || 'yarn'} size={16} />
+                  {name}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      )}
 
       {campaigns.length > 0 && (
         <section className="section" style={{ paddingTop: 24, paddingBottom: 8 }}>
@@ -54,7 +62,7 @@ export default async function Home() {
             {campaigns.slice(0, 2).map((c, i) => (
               <Reveal key={c.id} delay={i * 80}>
                 <Link href={'/campaigns/' + c.slug} className="camp-card camp-wide">
-                  <div className="img"><img src={c.banner_image || '/cover.jpg'} alt={c.name} loading="lazy" /></div>
+                    <div className="img"><Img src={c.banner_image || '/cover.jpg'} alt={c.name} width={1696} height={624} sizes="(max-width: 720px) 100vw, 1180px" /></div>
                   <div className="camp-wide-body">
                     <div>
                       <span className="eyebrow">Limited collection</span>

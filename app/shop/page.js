@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { dbList } from '@/lib/supabase';
+import { dbList, getSettings } from '@/lib/supabase';
 import ProductCard from '@/components/ProductCard';
 import ShopToolbar from '@/components/ShopToolbar';
 import Reveal from '@/components/Reveal';
@@ -17,6 +17,8 @@ export default async function Shop({ searchParams }) {
 
   let products = await dbList('products', { filter: { active: true } });
   const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
+  const emptyCat = cat && !products.some(p => p.category === cat);
+  const settings = emptyCat ? await getSettings() : {};
   if (cat) products = products.filter(p => p.category === cat);
   if (q) products = products.filter(p => (p.name + ' ' + p.description + ' ' + p.category).toLowerCase().includes(q));
   if (sort === 'price-asc') products.sort((a, b) => effectivePrice(a) - effectivePrice(b));
@@ -40,6 +42,15 @@ export default async function Shop({ searchParams }) {
           <div className="grid-products">
             {products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 60}><ProductCard product={p} /></Reveal>)}
           </div>
+        ) : emptyCat && !q ? (
+          <Empty icon="needle" title={`${cat} — coming soon`}>
+            This collection is still on the hook. Want something from it? Message us on Facebook and we'll crochet it for you.
+            {settings.facebook_url && (
+              <div style={{ marginTop: 14 }}>
+                <a className="btn btn-sm" href={settings.facebook_url} target="_blank" rel="noopener">Request on Facebook</a>
+              </div>
+            )}
+          </Empty>
         ) : (
           <Empty icon="needle" title="Nothing here yet">
             {q || cat ? 'Try a different search or category.' : 'New creations are being stitched — check back soon.'}

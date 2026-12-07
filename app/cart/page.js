@@ -4,6 +4,7 @@ import { useCart } from '@/components/CartContext';
 import { effectivePrice, tk } from '@/lib/utils';
 import { YarnBall } from '@/components/YarnDecor';
 import Empty from '@/components/Empty';
+import Img from '@/components/Img';
 
 export default function CartPage() {
   const { items, removeItem, setQty, subtotal, total, savings, loaded } = useCart();
@@ -31,7 +32,7 @@ export default function CartPage() {
             <div className="cart-list">
               {items.map(i => (
                 <div className="cart-item" key={i.key}>
-                  <Link href={'/product/' + i.slug}><img src={i.image} alt={i.name} /></Link>
+                  <Link href={'/product/' + i.slug}><Img src={i.image} alt={i.name} width={160} height={160} sizes="90px" /></Link>
                   <div>
                     <h3><Link href={'/product/' + i.slug}>{i.name}</Link></h3>
                     {Object.keys(i.variants || {}).length > 0 && (

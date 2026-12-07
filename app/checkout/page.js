@@ -14,8 +14,30 @@ export default function CheckoutPage() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
   const [serverErr, setServerErr] = useState('');
+  const [couponInput, setCouponInput] = useState('');
+  const [coupon, setCoupon] = useState(null); // { code, percent }
+  const [couponErr, setCouponErr] = useState('');
+  const [couponBusy, setCouponBusy] = useState(false);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+  const couponDiscount = coupon ? Math.round(total * coupon.percent / 100) : 0;
+  const grandTotal = Math.max(0, total - couponDiscount);
+
+  const applyCoupon = async () => {
+    const code = couponInput.trim();
+    if (!code) return;
+    setCouponBusy(true); setCouponErr('');
+    try {
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, subtotal: total }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Invalid coupon');
+      setCoupon({ code: data.code, percent: Number(data.percent_off) });
+    } catch (e) { setCoupon(null); setCouponErr(e.message); }
+    finally { setCouponBusy(false); }
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -32,6 +54,7 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           customer_name: form.name.trim(), phone: form.phone.trim(),
           address: form.address.trim(), note: form.note.trim(),
+          coupon_code: coupon?.code || '',
           items: items.map(i => ({ id: i.id, qty: i.qty, variants: i.variants })),
         }),
       });
@@ -40,7 +63,7 @@ export default function CheckoutPage() {
       try {
         const prev = JSON.parse(localStorage.getItem('yw_recent_orders') || '[]');
         const entry = {
-          number: data.order_number, date: new Date().toISOString(), total,
+          number: data.order_number, date: new Date().toISOString(), total: grandTotal,
           name: form.name.trim(),
           items: items.map(i => ({ name: i.name, qty: i.qty, variants: i.variants })),
         };
@@ -138,7 +161,24 @@ export default function CheckoutPage() {
             ))}
             <div className="summary-row" style={{ borderTop: '1px dashed var(--line)', marginTop: 8, paddingTop: 12 }}><span>Subtotal</span><span>{tk(subtotal)}</span></div>
             {savings > 0 && <div className="summary-row" style={{ color: 'var(--green)' }}><span>You save</span><span>−{tk(savings)}</span></div>}
-            <div className="summary-row total"><span>Total</span><span>{tk(total)}</span></div>
+            <div className="coupon-row">
+              {coupon ? (
+                <div className="coupon-applied">
+                  <span><Icon name="tag" size={15} /> <strong>{coupon.code}</strong> applied — {coupon.percent}% off</span>
+                  <button type="button" onClick={() => { setCoupon(null); setCouponInput(''); setCouponErr(''); }}>Remove</button>
+                </div>
+              ) : (
+                <>
+                  <div className="coupon-input">
+                    <input value={couponInput} onChange={e => setCouponInput(e.target.value.toUpperCase())} placeholder="Coupon code (optional)" onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } }} />
+                    <button type="button" className="btn btn-outline btn-sm" onClick={applyCoupon} disabled={couponBusy || !couponInput.trim()}>{couponBusy ? '…' : 'Apply'}</button>
+                  </div>
+                  {couponErr && <div className="err">{couponErr}</div>}
+                </>
+              )}
+            </div>
+            {couponDiscount > 0 && <div className="summary-row" style={{ color: 'var(--green)' }}><span>Coupon {coupon.code}</span><span>−{tk(couponDiscount)}</span></div>}
+            <div className="summary-row total"><span>Total</span><span>{tk(grandTotal)}</span></div>
           </div>
         </div>
       </div>

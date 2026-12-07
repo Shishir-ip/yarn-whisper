@@ -1,16 +1,19 @@
 import Link from 'next/link';
 import { effectivePrice, tk } from '@/lib/utils';
 import QuickAdd from './QuickAdd';
+import Img from './Img';
 
 export default function ProductCard({ product }) {
   const p = product;
   const price = effectivePrice(p);
   const hasDiscount = Number(p.discount_percent) > 0;
+  const lowStock = p.stock !== null && p.stock !== undefined && Number(p.stock) > 0 && Number(p.stock) <= 3;
   return (
     <div className="pcard">
       <Link href={'/product/' + p.slug} className="pcard-img">
         {hasDiscount && <span className="pcard-badge">-{p.discount_percent}%</span>}
-        <img src={p.images?.[0] || '/logo.jpg'} alt={p.name} loading="lazy" />
+        {lowStock && <span className="pcard-badge stock">Only {p.stock} left</span>}
+        <Img src={p.images?.[0] || '/logo.jpg'} alt={p.name} width={600} height={600} sizes="(max-width: 720px) 50vw, 25vw" />
       </Link>
       <div className="pcard-body">
         <span className="pcard-cat">{p.category || 'Handmade'}</span>

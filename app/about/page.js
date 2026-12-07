@@ -2,7 +2,8 @@ import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 import { YarnBall, CrochetFlower, Hook, ThreadLine } from '@/components/YarnDecor';
 
-export const metadata = { title: 'Our Story' };
+export const metadata = { title: 'Our Story', description: 'Yarn Whisper began with a single hook and a ball of yarn — handmade crochet artistry from Bangladesh.' };
+export const revalidate = 300;
 
 export default function About() {
   return (

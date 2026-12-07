@@ -16,9 +16,22 @@ function cleanProduct(b) {
     images: (Array.isArray(b.images) ? b.images : []).filter(x => typeof x === 'string' && x).slice(0, 10),
     variants: (Array.isArray(b.variants) ? b.variants : []).filter(v => v && v.name && Array.isArray(v.options)).slice(0, 6),
     category: String(b.category || 'Other').trim().slice(0, 60),
+    material: String(b.material || '').trim().slice(0, 200),
+    size: String(b.size || '').trim().slice(0, 200),
+    care: String(b.care || '').trim().slice(0, 1000),
     stock: b.stock === '' || b.stock === null || b.stock === undefined ? null : Math.max(0, parseInt(b.stock) || 0),
     active: b.active !== false,
     featured: !!b.featured,
+  };
+}
+
+function cleanCoupon(b) {
+  return {
+    code: String(b.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 30),
+    percent_off: Math.min(95, Math.max(1, parseInt(b.percent_off) || 10)),
+    min_order: Math.max(0, Number(b.min_order) || 0),
+    usage_limit: b.usage_limit === '' || b.usage_limit === null || b.usage_limit === undefined ? null : Math.max(1, parseInt(b.usage_limit) || 1),
+    active: b.active !== false,
   };
 }
 
@@ -52,15 +65,46 @@ export async function GET(req, { params }) {
     const valid = os.filter(o => o.status !== 'cancelled');
     const byStatus = {};
     for (const st of STATUSES) byStatus[st] = os.filter(o => o.status === st).length;
+    // Daily orders + revenue for the last 30 days (Asia/Dhaka)
+    const days = [];
+    const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit' });
+    const now = Date.now();
+    for (let i = 29; i >= 0; i--) {
+      const key = fmt.format(new Date(now - i * 86400000));
+      days.push({ day: key, orders: 0, revenue: 0 });
+    }
+    const byDay = Object.fromEntries(days.map(d => [d.day, d]));
+    for (const o of valid) {
+      const d = byDay[fmt.format(new Date(o.created_at))];
+      if (d) { d.orders++; d.revenue += Number(o.total); }
+    }
     return json({
       orders: os.length, revenue: valid.reduce((a, o) => a + Number(o.total), 0),
       pending: byStatus.pending, products: (products.data || []).length,
       activeCampaigns: (campaigns.data || []).filter(c => c.active).length,
-      byStatus, recent: os.slice(0, 6),
+      byStatus, recent: os.slice(0, 6), daily: days,
     });
   }
   if (resource === 'settings') return json(await getSettings());
-  if (['products', 'banners', 'campaigns', 'orders'].includes(resource)) {
+  if (resource === 'export' && id === 'orders') {
+    const { data, error } = await s.from('orders').select('*').order('created_at', { ascending: false });
+    if (error) return json({ error: error.message }, { status: 500 });
+    const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const head = ['Order Number', 'Date', 'Customer', 'Phone', 'Address', 'Items', 'Subtotal', 'Coupon', 'Coupon Discount', 'Total', 'Status', 'Note'];
+    const rows = (data || []).map(o => [
+      o.order_number, new Date(o.created_at).toISOString(), o.customer_name, o.phone, o.address,
+      (o.items || []).map(i => `${i.name}${i.variants && Object.keys(i.variants).length ? ' (' + Object.values(i.variants).join(', ') + ')' : ''} x${i.qty}`).join('; '),
+      o.subtotal, o.coupon_code || '', o.coupon_discount || 0, o.total, o.status, o.note || '',
+    ].map(esc).join(','));
+    const csv = '\uFEFF' + head.map(esc).join(',') + '\n' + rows.join('\n');
+    return new NextResponse(csv, {
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="yarn-whisper-orders-${new Date().toISOString().slice(0, 10)}.csv"`,
+      },
+    });
+  }
+  if (['products', 'banners', 'campaigns', 'orders', 'coupons'].includes(resource)) {
     const orderCol = resource === 'banners' ? 'sort_order' : 'created_at';
     const { data, error } = await s.from(resource).select('*').order(orderCol, { ascending: resource === 'banners' });
     if (error) return json({ error: error.message }, { status: 500 });
@@ -155,6 +199,13 @@ export async function POST(req, { params }) {
     if (error) return json({ error: error.message }, { status: 500 });
     return json(data);
   }
+  if (resource === 'coupons') {
+    const c = cleanCoupon(body);
+    if (!c.code) return json({ error: 'Coupon code is required (letters, numbers, - and _ only)' }, { status: 400 });
+    const { data, error } = await s.from('coupons').insert(c).select().single();
+    if (error) return json({ error: error.code === '23505' ? 'This coupon code already exists' : error.message }, { status: 500 });
+    return json(data);
+  }
   return json({ error: 'Not found' }, { status: 404 });
 }
 
@@ -201,6 +252,13 @@ export async function PUT(req, { params }) {
     if (error) return json({ error: error.message }, { status: 500 });
     return json(data);
   }
+  if (resource === 'coupons' && id) {
+    const c = cleanCoupon(body);
+    if (!c.code) return json({ error: 'Coupon code is required' }, { status: 400 });
+    const { data, error } = await s.from('coupons').update(c).eq('id', id).select().single();
+    if (error) return json({ error: error.code === '23505' ? 'This coupon code already exists' : error.message }, { status: 500 });
+    return json(data);
+  }
   return json({ error: 'Not found' }, { status: 404 });
 }
 
@@ -224,7 +282,7 @@ export async function DELETE(req, { params }) {
   const [resource, id] = (await params).path || [];
   const s = sb();
   if (!s) return json({ error: 'Database not connected' }, { status: 503 });
-  if (['products', 'banners', 'campaigns'].includes(resource) && id) {
+  if (['products', 'banners', 'campaigns', 'coupons'].includes(resource) && id) {
     const { error } = await s.from(resource).delete().eq('id', id);
     if (error) return json({ error: error.message }, { status: 500 });
     return json({ ok: true });

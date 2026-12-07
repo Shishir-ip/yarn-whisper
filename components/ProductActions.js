@@ -2,9 +2,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from './CartContext';
-import { effectivePrice, tk } from '@/lib/utils';
+import { effectivePrice, tk, SITE_URL } from '@/lib/utils';
+import { Icon } from './Icons';
 
-export default function ProductActions({ product }) {
+export default function ProductActions({ product, whatsapp }) {
   const { addItem } = useCart();
   const router = useRouter();
   const variants = product.variants || [];
@@ -14,7 +15,7 @@ export default function ProductActions({ product }) {
   const out = product.stock !== null && product.stock !== undefined && Number(product.stock) <= 0;
 
   const add = () => addItem(product, sel, qty);
-  const buy = () => { addItem(product, sel, qty); router.push('/checkout'); };
+  const buy = () => { addItem(product, sel, qty, true); router.push('/checkout'); };
 
   return (
     <>
@@ -46,6 +47,15 @@ export default function ProductActions({ product }) {
           <button className="btn btn-outline" onClick={add}>Add to cart</button>
           <button className="btn" onClick={buy}>Buy now</button>
         </div>
+      )}
+      {whatsapp && !out && (
+        <a
+          className="wa-btn"
+          href={'https://wa.me/' + whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(`Hi Yarn Whisper! I'd like to order: ${product.name} (${tk(price)})\n${SITE_URL}/product/${product.slug}`)}
+          target="_blank" rel="noopener"
+        >
+          <Icon name="chat" size={17} /> Order via WhatsApp
+        </a>
       )}
     </>
   );

@@ -3,7 +3,8 @@ import Reveal from '@/components/Reveal';
 import { CrochetFlower } from '@/components/YarnDecor';
 import { Icon } from '@/components/Icons';
 
-export const metadata = { title: 'Contact' };
+export const metadata = { title: 'Contact', description: 'Message Yarn Whisper on Facebook, WhatsApp or email — custom crochet requests welcome.' };
+export const revalidate = 60;
 
 export default async function Contact() {
   const s = await getSettings();

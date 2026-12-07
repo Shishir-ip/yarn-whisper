@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useCart } from './CartContext';
 import { Icon } from './Icons';
+import Img from './Img';
 
 const LINKS = [
   ['/', 'Home'], ['/shop', 'Shop'], ['/campaigns', 'Campaigns'],
@@ -33,7 +34,7 @@ export default function Header({ announcement }) {
       <header className="header">
         <div className="container header-in">
           <Link href="/" className="brand">
-            <img src="/logo.jpg" alt="Yarn Whisper logo" />
+            <Img src="/logo.jpg" alt="Yarn Whisper logo" width={44} height={44} />
             <span>
               <span className="brand-name">Yarn Whisper</span>
               <span className="brand-tag">Bespoke Crochet Artistry</span>

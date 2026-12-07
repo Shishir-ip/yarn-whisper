@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import Img from './Img';
 
 export default function Footer({ facebook, instagram, whatsapp, email }) {
   const path = usePathname();
@@ -11,7 +12,7 @@ export default function Footer({ facebook, instagram, whatsapp, email }) {
       <div className="container footer-in">
         <div>
           <div className="brand" style={{ marginBottom: 12 }}>
-            <img src="/logo.jpg" alt="Yarn Whisper" style={{ width: 52, height: 52, borderRadius: '50%' }} />
+            <Img src="/logo.jpg" alt="Yarn Whisper" width={52} height={52} style={{ borderRadius: '50%' }} />
             <span>
               <span className="brand-name">Yarn Whisper</span>
               <span className="script" style={{ display: 'block' }}>Bespoke Crochet Artistry</span>

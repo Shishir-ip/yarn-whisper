@@ -11,9 +11,28 @@ export default function AdminOrders() {
   const [list, setList] = useState(null);
   const [filter, setFilter] = useState('all');
   const [openId, setOpenId] = useState(null);
+  const [q, setQ] = useState('');
+  const [date, setDate] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   const load = () => adm('orders').then(setList).catch(e => toast(e.message));
   useEffect(() => { load(); }, []);
+
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      const res = await fetch('/api/admin/export/orders');
+      if (!res.ok) throw new Error('Export failed');
+      const blob = await res.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `yarn-whisper-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast('Orders exported ✓');
+    } catch (e) { toast(e.message); }
+    finally { setExporting(false); }
+  };
 
   const setStatus = async (o, status) => {
     try {
@@ -23,11 +42,34 @@ export default function AdminOrders() {
     } catch (e) { toast(e.message); }
   };
 
-  const shown = (list || []).filter(o => filter === 'all' || o.status === filter);
+  const needle = q.trim().toLowerCase();
+  const shown = (list || []).filter(o => {
+    if (filter !== 'all' && o.status !== filter) return false;
+    if (date && new Date(o.created_at).toLocaleDateString('en-CA') !== date) return false;
+    if (needle && !(
+      o.order_number.toLowerCase().includes(needle) ||
+      (o.customer_name || '').toLowerCase().includes(needle) ||
+      (o.phone || '').replace(/\s/g, '').includes(needle.replace(/\s/g, ''))
+    )) return false;
+    return true;
+  });
 
   return (
     <>
-      <div className="admin-head"><h1>Orders {list ? `(${list.length})` : ''}</h1></div>
+      <div className="admin-head">
+        <h1>Orders {list ? `(${list.length})` : ''}</h1>
+        <button className="btn btn-outline btn-sm" onClick={exportCsv} disabled={exporting || !list?.length}>
+          <Icon name="download" size={15} /> {exporting ? 'Exporting…' : 'Export CSV'}
+        </button>
+      </div>
+      <div className="order-tools">
+        <div className="search-box">
+          <Icon name="search" size={16} />
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search order number, name or phone…" />
+        </div>
+        <input type="date" value={date} onChange={e => setDate(e.target.value)} aria-label="Filter by date" />
+        {(q || date) && <button className="btn btn-ghost btn-sm" onClick={() => { setQ(''); setDate(''); }}>Clear</button>}
+      </div>
       <div className="toolbar">
         <button className={'chip' + (filter === 'all' ? ' on' : '')} onClick={() => setFilter('all')}>All</button>
         {STATUSES.map(s => (
@@ -37,7 +79,7 @@ export default function AdminOrders() {
         ))}
       </div>
       {!list ? <Empty icon="basket" title="Loading…" /> : shown.length === 0 ? (
-        <Empty icon="basket" title={`No orders ${filter !== 'all' ? 'with this status' : 'yet'}`} />
+        <Empty icon="basket" title={list.length ? 'No orders match your search or filters' : 'No orders yet'} />
       ) : (
         <div className="table-wrap">
           <table className="adm">
@@ -71,7 +113,10 @@ export default function AdminOrders() {
                                 <span>{i.name}{i.variants && Object.keys(i.variants).length ? ' (' + Object.entries(i.variants).map(([a, b]) => `${a}: ${b}`).join(', ') + ')' : ''} × {i.qty} — <strong>{tk(i.price * i.qty)}</strong></span>
                               </div>
                             ))}
-                            <div style={{ marginTop: 8, fontSize: '.88rem', color: '#97765c' }}>Subtotal {tk(o.subtotal)} · Savings {tk(o.savings)}</div>
+                            <div style={{ marginTop: 8, fontSize: '.88rem', color: '#97765c' }}>
+                              Subtotal {tk(o.subtotal)} · Savings {tk(o.savings)}
+                              {o.coupon_code && <> · Coupon <strong>{o.coupon_code}</strong> (−{tk(o.coupon_discount)})</>}
+                            </div>
                           </div>
                           <div>
                             <strong style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="pin" size={15} /> Delivery</strong>

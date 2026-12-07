@@ -1,7 +1,8 @@
 import Reveal from '@/components/Reveal';
 import { YarnBall } from '@/components/YarnDecor';
 
-export const metadata = { title: 'FAQ & Policies' };
+export const metadata = { title: 'FAQ & Policies', description: 'Ordering, payment, delivery, custom requests and care — everything about buying handmade crochet from Yarn Whisper.' };
+export const revalidate = 300;
 
 const FAQS = [
   ['How do I place an order?', 'Add items to your cart, go to checkout, and enter your name, phone number and delivery address. No account or online payment needed — we will contact you soon to confirm your order, payment and delivery.'],
