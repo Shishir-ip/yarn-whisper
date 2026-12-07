@@ -1,7 +1,8 @@
 import { dbList } from '@/lib/supabase';
 import { SITE_URL } from '@/lib/utils';
 
-export const revalidate = 3600;
+export const revalidate = 300;
+export const fetchCache = 'force-no-store';
 
 export default async function sitemap() {
   const [products, campaigns] = await Promise.all([
