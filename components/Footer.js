@@ -40,7 +40,7 @@ export default function Footer({ facebook, instagram, whatsapp, email }) {
         </div>
       </div>
       <div className="footer-bottom">
-        © {new Date().getFullYear()} Yarn Whisper · Handmade with love, one stitch at a time 🧶
+        © {new Date().getFullYear()} Yarn Whisper · Handmade with love, one stitch at a time
       </div>
     </footer>
   );

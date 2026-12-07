@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { adm } from '@/components/AdminBits';
 import { useCart } from '@/components/CartContext';
+import Empty from '@/components/Empty';
 
 const FIELDS = [
   ['announcement', 'Announcement bar (top of website)'],
@@ -53,14 +54,14 @@ export default function AdminSettings() {
     } catch (e) { toast(e.message); }
   };
 
-  if (!s) return <div className="empty"><span className="big">⚙️</span><h3>Loading…</h3></div>;
+  if (!s) return <Empty icon="settings" title="Loading…" />;
 
   return (
     <>
       <div className="admin-head"><h1>Settings</h1></div>
 
       <div className="adm-form">
-        <h3>🧶 Website</h3>
+        <h3>Website</h3>
         <div className="form-grid">
           {FIELDS.map(([k, label]) => (
             <div className="field" key={k}>
@@ -73,7 +74,7 @@ export default function AdminSettings() {
       </div>
 
       <div className="adm-form">
-        <h3>🤖 Telegram Bot</h3>
+        <h3>Telegram Bot</h3>
         <p style={{ color: '#97765c', fontSize: '.92rem', marginBottom: 16 }}>
           Get orders instantly on Telegram and control the store with bot commands.
           Create a bot with <strong>@BotFather</strong>, paste the token below, then send
@@ -98,7 +99,7 @@ export default function AdminSettings() {
       </div>
 
       <div className="adm-form">
-        <h3>🔐 Admin Password</h3>
+        <h3>Admin Password</h3>
         <p style={{ color: '#97765c', fontSize: '.92rem' }}>
           The admin password is set through the <code>ADMIN_PASSWORD</code> environment variable
           (in Vercel → Project → Settings → Environment Variables). Change it there and redeploy to update it.

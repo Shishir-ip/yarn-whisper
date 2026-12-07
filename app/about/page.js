@@ -45,7 +45,7 @@ export default function About() {
             anytime right here on the website.
           </p>
           <div style={{ textAlign: 'center', marginTop: 30 }}>
-            <Link href="/shop" className="btn">Explore the Collection 🧶</Link>
+            <Link href="/shop" className="btn">Explore the collection</Link>
           </div>
         </Reveal>
       </div>

@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useCart } from '@/components/CartContext';
 import { effectivePrice, tk } from '@/lib/utils';
 import { CrochetFlower } from '@/components/YarnDecor';
+import { Icon } from '@/components/Icons';
+import Empty from '@/components/Empty';
 
 export default function CheckoutPage() {
   const { items, subtotal, total, savings, clear, loaded } = useCart();
@@ -58,12 +60,10 @@ export default function CheckoutPage() {
       <div className="modal">
         <div className="confetti" aria-hidden="true">
           {Array.from({ length: 14 }).map((_, k) => (
-            <span key={k} style={{ left: (k * 7.2 + 2) + '%', animationDelay: (k * 0.22) + 's', animationDuration: (2.8 + (k % 5) * 0.5) + 's' }}>
-              {['🌸', '🧶', '✨', '🎀', '💛'][k % 5]}
-            </span>
+            <span key={k} style={{ left: (k * 7.2 + 2) + '%', animationDelay: (k * 0.22) + 's', animationDuration: (2.8 + (k % 5) * 0.5) + 's' }} />
           ))}
         </div>
-        <span className="big">🧶</span>
+        <span className="big"><Icon name="yarn" size={44} strokeWidth={1.2} /></span>
         <h2>Order Placed!</h2>
         <p style={{ color: '#6d4c35' }}>
           Thank you for choosing handmade. <strong>We will contact you soon</strong> on your
@@ -82,11 +82,9 @@ export default function CheckoutPage() {
   );
 
   if (items.length === 0) return (
-    <div className="section container empty">
-      <span className="big">🧺</span>
-      <h3>Nothing to check out</h3>
-      <p>Your basket is empty — add something lovely first.</p>
-      <Link href="/shop" className="btn" style={{ marginTop: 18 }}>Go to Shop</Link>
+    <div className="section container">
+      <Empty icon="basket" title="Nothing to check out">Your basket is empty — add something lovely first.</Empty>
+      <div style={{ textAlign: 'center' }}><Link href="/shop" className="btn">Go to Shop</Link></div>
     </div>
   );
 
@@ -124,7 +122,7 @@ export default function CheckoutPage() {
             </div>
             {serverErr && <div className="err" style={{ marginBottom: 12 }}>{serverErr}</div>}
             <button className="btn btn-block" disabled={busy}>
-              {busy ? 'Placing your order…' : 'Place Order 🧶'}
+              {busy ? 'Placing your order…' : 'Place Order'}
             </button>
             <p style={{ fontSize: '.82rem', color: '#97765c', marginTop: 12, textAlign: 'center' }}>
               Payment & delivery are arranged when we contact you. No online payment needed.

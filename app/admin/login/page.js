@@ -33,7 +33,7 @@ export default function AdminLogin() {
           <input type="password" value={pw} onChange={e => setPw(e.target.value)} placeholder="Admin password" autoFocus style={{ textAlign: 'center' }} />
           {err && <div className="err">{err}</div>}
         </div>
-        <button className="btn btn-block" disabled={busy}>{busy ? 'Checking…' : 'Enter Studio 🧶'}</button>
+        <button className="btn btn-block" disabled={busy}>{busy ? 'Checking…' : 'Enter Studio'}</button>
       </form>
     </div>
   );

@@ -3,16 +3,15 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { adm } from '@/components/AdminBits';
 import { STATUS_META, tk } from '@/lib/utils';
+import Empty from '@/components/Empty';
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
   const [err, setErr] = useState('');
   useEffect(() => { adm('stats').then(setStats).catch(e => setErr(e.message)); }, []);
 
-  if (err) return (
-    <div className="empty"><span className="big">🔌</span><h3>Database not connected</h3><p>{err}</p></div>
-  );
-  if (!stats) return <div className="empty"><span className="big">🧶</span><h3>Loading…</h3></div>;
+  if (err) return <Empty icon="alert" title="Database not connected">{err}</Empty>;
+  if (!stats) return <Empty icon="yarn" title="Loading…" />;
 
   return (
     <>
@@ -43,7 +42,7 @@ export default function AdminDashboard() {
           </table>
         </div>
       ) : (
-        <div className="empty"><span className="big">🧺</span><h3>No orders yet</h3><p>They'll appear here the moment someone orders.</p></div>
+        <Empty icon="basket" title="No orders yet">They'll appear here the moment someone orders.</Empty>
       )}
     </>
   );

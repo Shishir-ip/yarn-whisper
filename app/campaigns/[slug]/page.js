@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { sb, dbList } from '@/lib/supabase';
 import ProductCard from '@/components/ProductCard';
 import Reveal from '@/components/Reveal';
+import Empty from '@/components/Empty';
 
 export default async function CampaignPage({ params }) {
   const { slug } = await params;
@@ -32,10 +33,7 @@ export default async function CampaignPage({ params }) {
             {products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 70}><ProductCard product={p} /></Reveal>)}
           </div>
         ) : (
-          <div className="empty">
-            <span className="big">🧶</span>
-            <h3>Pieces for this collection are coming soon</h3>
-          </div>
+          <Empty icon="yarn" title="Pieces for this collection are coming soon" />
         )}
       </div>
     </div>

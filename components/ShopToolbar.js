@@ -20,7 +20,7 @@ export default function ShopToolbar({ categories }) {
   return (
     <div className="toolbar">
       <form onSubmit={e => { e.preventDefault(); go({ q }); }} style={{ flex: 1, minWidth: 200, display: 'flex' }}>
-        <input type="search" placeholder="Search flowers, clips, keychains…" value={q}
+        <input type="search" placeholder="Search" value={q}
           onChange={e => setQ(e.target.value)} style={{ width: '100%' }} />
       </form>
       <select value={sort} onChange={e => go({ sort: e.target.value })} aria-label="Sort">

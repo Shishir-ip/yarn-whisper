@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { adm, ImagePicker, Toggle } from '@/components/AdminBits';
 import { useCart } from '@/components/CartContext';
+import Empty from '@/components/Empty';
 
 const EMPTY = { title: '', subtitle: '', image_url: '', link: '/shop', active: true, sort_order: 0 };
 
@@ -62,8 +63,8 @@ export default function AdminBanners() {
         </div>
       )}
 
-      {!list ? <div className="empty"><span className="big">🖼️</span><h3>Loading…</h3></div> : list.length === 0 ? (
-        <div className="empty"><span className="big">🖼️</span><h3>No custom banners</h3><p>The default cover-photo hero is showing. Add banners for campaigns and offers.</p></div>
+      {!list ? <Empty icon="image" title="Loading…" /> : list.length === 0 ? (
+        <Empty icon="image" title="No custom banners">The default cover-photo hero is showing. Add banners for campaigns and offers.</Empty>
       ) : (
         <div className="table-wrap">
           <table className="adm">

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useCart } from '@/components/CartContext';
 import { effectivePrice, tk } from '@/lib/utils';
 import { YarnBall } from '@/components/YarnDecor';
+import Empty from '@/components/Empty';
 
 export default function CartPage() {
   const { items, removeItem, setQty, subtotal, total, savings, loaded } = useCart();
@@ -17,11 +18,13 @@ export default function CartPage() {
           <h2>Shopping Cart</h2>
         </div>
         {items.length === 0 ? (
-          <div className="empty">
-            <span className="big">🧺</span>
-            <h3>Your basket is empty</h3>
-            <p>Fill it with something handmade and lovely.</p>
-            <Link href="/shop" className="btn" style={{ marginTop: 18 }}>Browse the Shop</Link>
+          <div>
+            <Empty icon="basket" title="Your basket is empty">
+              Fill it with something handmade and lovely.
+            </Empty>
+            <div style={{ textAlign: 'center' }}>
+              <Link href="/shop" className="btn">Browse the shop</Link>
+            </div>
           </div>
         ) : (
           <div className="two-col">
@@ -57,8 +60,8 @@ export default function CartPage() {
               {savings > 0 && <div className="summary-row" style={{ color: 'var(--green)' }}><span>Discounts</span><span>−{tk(savings)}</span></div>}
               <div className="summary-row"><span>Delivery</span><span style={{ fontSize: '.85rem' }}>Confirmed by phone</span></div>
               <div className="summary-row total"><span>Total</span><span>{tk(total)}</span></div>
-              <Link href="/checkout" className="btn btn-block" style={{ marginTop: 18 }}>Proceed to Checkout →</Link>
-              <Link href="/shop" className="btn btn-ghost btn-block btn-sm" style={{ marginTop: 10 }}>Continue Shopping</Link>
+              <Link href="/checkout" className="btn btn-block" style={{ marginTop: 18 }}>Proceed to checkout</Link>
+              <Link href="/shop" className="btn btn-ghost btn-block btn-sm" style={{ marginTop: 10 }}>Continue shopping</Link>
             </div>
           </div>
         )}

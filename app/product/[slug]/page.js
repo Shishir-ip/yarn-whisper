@@ -6,6 +6,7 @@ import ProductActions from '@/components/ProductActions';
 import ProductCard from '@/components/ProductCard';
 import Reveal from '@/components/Reveal';
 import { YarnBall } from '@/components/YarnDecor';
+import { Icon } from '@/components/Icons';
 import { effectivePrice, tk } from '@/lib/utils';
 
 export default async function ProductPage({ params }) {
@@ -45,11 +46,11 @@ export default async function ProductPage({ params }) {
             <p className="pd-desc">{product.description || 'A lovingly handmade crochet piece, crafted stitch by stitch.'}</p>
             <ProductActions product={product} />
             <div className="pd-meta">
-              <span>🧶 100% handmade — slight variations make your piece unique</span>
-              <span>🚚 Delivery all over Bangladesh</span>
-              <span>💬 We'll contact you after ordering to confirm details</span>
+              <span><Icon name="yarn" size={15} /> 100% handmade — slight variations make your piece unique</span>
+              <span><Icon name="truck" size={15} /> Delivery all over Bangladesh</span>
+              <span><Icon name="chat" size={15} /> We'll contact you after ordering to confirm details</span>
               {product.stock !== null && product.stock !== undefined && Number(product.stock) > 0 &&
-                <span>✨ {product.stock} ready to ship</span>}
+                <span><Icon name="check" size={15} /> {product.stock} ready to ship</span>}
             </div>
           </div>
         </div>

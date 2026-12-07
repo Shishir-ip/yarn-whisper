@@ -3,14 +3,15 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { adm } from '@/components/AdminBits';
+import { Icon } from '@/components/Icons';
 
 const NAV = [
-  ['/admin', '📊 Dashboard'],
-  ['/admin/orders', '🧺 Orders'],
-  ['/admin/products', '🧶 Products'],
-  ['/admin/banners', '🖼️ Banners'],
-  ['/admin/campaigns', '🎀 Campaigns'],
-  ['/admin/settings', '⚙️ Settings'],
+  ['/admin', 'chart', 'Dashboard'],
+  ['/admin/orders', 'basket', 'Orders'],
+  ['/admin/products', 'yarn', 'Products'],
+  ['/admin/banners', 'image', 'Banners'],
+  ['/admin/campaigns', 'bow', 'Campaigns'],
+  ['/admin/settings', 'settings', 'Settings'],
 ];
 
 export default function AdminLayout({ children }) {
@@ -31,19 +32,21 @@ export default function AdminLayout({ children }) {
         <img src="/logo.jpg" alt="" style={{ width: 40, height: 40, borderRadius: '50%' }} />
         <span className="brand-name">Yarn Whisper</span>
       </div>
-      {NAV.map(([href, label]) => (
-        <Link key={href} href={href} className={path === href ? 'on' : ''} onClick={() => setOpen(false)}>{label}</Link>
+      {NAV.map(([href, icon, label]) => (
+        <Link key={href} href={href} className={path === href ? 'on' : ''} onClick={() => setOpen(false)}>
+          <Icon name={icon} size={17} /> {label}
+        </Link>
       ))}
       <div className="spacer" />
-      <a href="/" target="_blank">↗ View Website</a>
-      <a onClick={logout} style={{ cursor: 'pointer' }}>🚪 Logout</a>
+      <a href="/" target="_blank"><Icon name="external" size={17} /> View Website</a>
+      <a onClick={logout} style={{ cursor: 'pointer' }}><Icon name="logout" size={17} /> Logout</a>
     </aside>
   );
 
   return (
     <div className="admin-body">
       <div className="admin-mobile-bar">
-        <button onClick={() => setOpen(o => !o)} aria-label="Menu">{open ? '✕' : '☰'}</button>
+        <button onClick={() => setOpen(o => !o)} aria-label="Menu"><Icon name={open ? 'close' : 'menu'} size={20} /></button>
         <strong>Yarn Whisper Admin</strong>
       </div>
       {open && <div className="admin-backdrop" onClick={() => setOpen(false)} />}

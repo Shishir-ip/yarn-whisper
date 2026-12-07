@@ -36,7 +36,7 @@ export function CartProvider({ children }) {
         variants, qty,
       }];
     });
-    toast('Added to cart 🧶');
+    toast('Added to cart');
   }, [toast]);
 
   const removeItem = useCallback(key => setItems(prev => prev.filter(i => i.key !== key)), []);

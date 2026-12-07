@@ -43,8 +43,8 @@ export default function ProductActions({ product }) {
         <div className="save-pill" style={{ background: '#f5dcd8', color: '#93392c' }}>Currently out of stock — message us on Facebook to pre-order</div>
       ) : (
         <div className="pd-actions">
-          <button className="btn btn-outline" onClick={add}>Add to Cart 🧺</button>
-          <button className="btn" onClick={buy}>Buy Now →</button>
+          <button className="btn btn-outline" onClick={add}>Add to cart</button>
+          <button className="btn" onClick={buy}>Buy now</button>
         </div>
       )}
     </>

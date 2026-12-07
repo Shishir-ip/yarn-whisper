@@ -1,5 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
+import { Icon } from './Icons';
 
 export async function adm(path, opts = {}) {
   const res = await fetch('/api/admin/' + path, {
@@ -54,7 +55,7 @@ export function ImagePicker({ images, onChange, single = false, toast }) {
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => fileRef.current?.click()}>
-          {busy ? 'Uploading…' : '📷 Upload Photo'}
+          {busy ? 'Uploading…' : <><Icon name="camera" size={15} /> Upload Photo</>}
         </button>
         <input ref={fileRef} type="file" accept="image/*" multiple={!single} hidden onChange={e => e.target.files?.length && upload(e.target.files)} />
         <input value={url} onChange={e => setUrl(e.target.value)} placeholder="…or paste image link (saves storage)"

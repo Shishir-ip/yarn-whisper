@@ -3,6 +3,8 @@ import { Fragment, useEffect, useState } from 'react';
 import { adm } from '@/components/AdminBits';
 import { useCart } from '@/components/CartContext';
 import { STATUSES, STATUS_META, tk } from '@/lib/utils';
+import { Icon } from '@/components/Icons';
+import Empty from '@/components/Empty';
 
 export default function AdminOrders() {
   const { toast } = useCart();
@@ -30,12 +32,12 @@ export default function AdminOrders() {
         <button className={'chip' + (filter === 'all' ? ' on' : '')} onClick={() => setFilter('all')}>All</button>
         {STATUSES.map(s => (
           <button key={s} className={'chip' + (filter === s ? ' on' : '')} onClick={() => setFilter(s)}>
-            {STATUS_META[s].icon} {s} {list ? `(${list.filter(o => o.status === s).length})` : ''}
+            <Icon name={STATUS_META[s].iconName} size={14} /> {s} {list ? `(${list.filter(o => o.status === s).length})` : ''}
           </button>
         ))}
       </div>
-      {!list ? <div className="empty"><span className="big">🧺</span><h3>Loading…</h3></div> : shown.length === 0 ? (
-        <div className="empty"><span className="big">🧺</span><h3>No orders {filter !== 'all' ? 'with this status' : 'yet'}</h3></div>
+      {!list ? <Empty icon="basket" title="Loading…" /> : shown.length === 0 ? (
+        <Empty icon="basket" title={`No orders ${filter !== 'all' ? 'with this status' : 'yet'}`} />
       ) : (
         <div className="table-wrap">
           <table className="adm">
@@ -62,7 +64,7 @@ export default function AdminOrders() {
                       <td colSpan={7} className="detail-cell" style={{ background: '#fbf6ec' }}>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 18, padding: '8px 4px' }}>
                           <div>
-                            <strong>🧶 Items</strong>
+                            <strong style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="yarn" size={15} /> Items</strong>
                             {(o.items || []).map((i, k) => (
                               <div key={k} style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 8 }}>
                                 {i.image && <img className="thumb" src={i.image} alt="" />}
@@ -72,10 +74,10 @@ export default function AdminOrders() {
                             <div style={{ marginTop: 8, fontSize: '.88rem', color: '#97765c' }}>Subtotal {tk(o.subtotal)} · Savings {tk(o.savings)}</div>
                           </div>
                           <div>
-                            <strong>📍 Delivery</strong>
+                            <strong style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="pin" size={15} /> Delivery</strong>
                             <p style={{ marginTop: 6 }}>{o.address}</p>
-                            <p style={{ marginTop: 6 }}>📞 <a href={'tel:' + o.phone} style={{ color: 'var(--brown)', fontWeight: 700 }}>{o.phone}</a></p>
-                            {o.note && <p style={{ marginTop: 6 }}>📝 {o.note}</p>}
+                            <p style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="phone" size={14} /> <a href={'tel:' + o.phone} style={{ color: 'var(--brown)', fontWeight: 700 }}>{o.phone}</a></p>
+                            {o.note && <p style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="note" size={14} /> {o.note}</p>}
                           </div>
                         </div>
                       </td>

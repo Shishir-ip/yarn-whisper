@@ -3,6 +3,8 @@ import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { STATUSES, STATUS_META, tk } from '@/lib/utils';
 import { YarnBall } from '@/components/YarnDecor';
+import { Icon } from '@/components/Icons';
+import Empty from '@/components/Empty';
 
 function TrackInner() {
   const params = useSearchParams();
@@ -38,9 +40,9 @@ function TrackInner() {
       <form className="track-form" onSubmit={e => { e.preventDefault(); lookup(); }}>
         <input className="field-input" style={{ width: '100%', background: 'var(--paper)', border: '1.5px solid var(--line)', borderRadius: 999, padding: '13px 22px', outline: 'none' }}
           placeholder="Enter order number (e.g. YW-ABC123)" value={num} onChange={e => setNum(e.target.value)} />
-        <button className="btn" disabled={busy}>{busy ? 'Checking…' : 'Track 🔍'}</button>
+        <button className="btn" disabled={busy}>{busy ? 'Checking…' : 'Track Order'}</button>
       </form>
-      {err && <div className="empty" style={{ padding: '40px 0' }}><span className="big">🔎</span><h3>{err}</h3><p>Double-check the number from your order confirmation, or message us on Facebook.</p></div>}
+      {err && <Empty icon="search" title={err} style={{ padding: '40px 0' }}>Double-check the number from your order confirmation, or message us on Facebook.</Empty>}
       {order && (
         <div className="adm-form" style={{ marginTop: 30, animation: 'fadeUp .5s ease' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
@@ -54,12 +56,12 @@ function TrackInner() {
             {order.items.map((i, k) => <div key={k}>• {i.name} × {i.qty}</div>)}
           </div>
           {order.status === 'cancelled' ? (
-            <div className="empty" style={{ padding: '30px 0 10px' }}><span className="big">✖️</span><h3>Order Cancelled</h3><p>{STATUS_META.cancelled.desc} Contact us if you have questions.</p></div>
+            <Empty icon="close" title="Order Cancelled" style={{ padding: '30px 0 10px' }}>{STATUS_META.cancelled.desc} Contact us if you have questions.</Empty>
           ) : (
             <div className="timeline">
               {flow.map((s, k) => (
                 <div key={s} className={'tl-step' + (k <= idx ? ' done' : '') + (k === idx ? ' current' : '')}>
-                  <span className="dot">{k <= idx ? STATUS_META[s].icon : '·'}</span>
+                  <span className="dot">{k <= idx ? <Icon name={STATUS_META[s].iconName} size={13} strokeWidth={2} /> : '·'}</span>
                   <h4>{STATUS_META[s].label}</h4>
                   <p>{STATUS_META[s].desc}</p>
                 </div>
@@ -112,7 +114,7 @@ function RecentOrders() {
                 {status && status !== 'unknown'
                   ? <span className={'status-pill st-' + status}>{STATUS_META[status]?.label || status}</span>
                   : <span className="status-pill" style={{ background: 'var(--cream-2)', color: '#97765c' }}>{status === 'unknown' ? 'Not found' : 'Checking…'}</span>}
-                <span className={'chev' + (open ? ' open' : '')}>▼</span>
+                <span className={'chev' + (open ? ' open' : '')}><Icon name="chevronDown" size={14} strokeWidth={2} /></span>
               </span>
             </button>
             <div className="recent-meta">
@@ -127,12 +129,12 @@ function RecentOrders() {
                   ))}
                 </div>
                 {status === 'cancelled' ? (
-                  <p style={{ marginTop: 12, fontSize: '.88rem', color: 'var(--red)' }}>✖️ {STATUS_META.cancelled.desc} Contact us if you have questions.</p>
+                  <p style={{ marginTop: 12, fontSize: '.88rem', color: 'var(--red)' }}>{STATUS_META.cancelled.desc} Contact us if you have questions.</p>
                 ) : status && status !== 'unknown' ? (
                   <div className="timeline">
                     {flow.map((s, j) => (
                       <div key={s} className={'tl-step' + (j <= idx ? ' done' : '') + (j === idx ? ' current' : '')}>
-                        <span className="dot">{j <= idx ? STATUS_META[s].icon : '·'}</span>
+                        <span className="dot">{j <= idx ? <Icon name={STATUS_META[s].iconName} size={13} strokeWidth={2} /> : '·'}</span>
                         <h4>{STATUS_META[s].label}</h4>
                         <p>{STATUS_META[s].desc}</p>
                       </div>

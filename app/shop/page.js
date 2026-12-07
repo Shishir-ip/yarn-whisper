@@ -3,6 +3,7 @@ import { dbList } from '@/lib/supabase';
 import ProductCard from '@/components/ProductCard';
 import ShopToolbar from '@/components/ShopToolbar';
 import Reveal from '@/components/Reveal';
+import Empty from '@/components/Empty';
 import { YarnBall, CrochetFlower } from '@/components/YarnDecor';
 import { effectivePrice } from '@/lib/utils';
 
@@ -40,11 +41,9 @@ export default async function Shop({ searchParams }) {
             {products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 60}><ProductCard product={p} /></Reveal>)}
           </div>
         ) : (
-          <div className="empty">
-            <span className="big">🪡</span>
-            <h3>Nothing here yet</h3>
-            <p>{q || cat ? 'Try a different search or category.' : 'New creations are being stitched — check back soon!'}</p>
-          </div>
+          <Empty icon="needle" title="Nothing here yet">
+            {q || cat ? 'Try a different search or category.' : 'New creations are being stitched — check back soon.'}
+          </Empty>
         )}
       </div>
     </div>

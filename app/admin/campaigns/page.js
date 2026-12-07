@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { adm, ImagePicker, Toggle } from '@/components/AdminBits';
 import { useCart } from '@/components/CartContext';
+import Empty from '@/components/Empty';
 
 const EMPTY = { name: '', description: '', banner_image: '', product_ids: [], active: true };
 
@@ -82,8 +83,8 @@ export default function AdminCampaigns() {
         </div>
       )}
 
-      {!list ? <div className="empty"><span className="big">🎀</span><h3>Loading…</h3></div> : list.length === 0 ? (
-        <div className="empty"><span className="big">🎀</span><h3>No campaigns yet</h3><p>Create one for your next collection launch.</p></div>
+      {!list ? <Empty icon="bow" title="Loading…" /> : list.length === 0 ? (
+        <Empty icon="bow" title="No campaigns yet">Create one for your next collection launch.</Empty>
       ) : (
         <div className="table-wrap">
           <table className="adm">

@@ -26,16 +26,16 @@ export default function HeroCarousel({ banners, heroTitle, heroSubtitle }) {
       <div className="hero-carousel" onTouchStart={e => { touchX.current = e.touches[0].clientX; }} onTouchEnd={swipe}>
         {slides.map((b, idx) => (
           <div key={b.id} className={'hero-slide' + (idx === i ? ' on' : '')}>
-            <img src={b.image_url} alt={b.title || 'Yarn Whisper'} />
-            <div className="shade" />
             <div className="hero-copy">
-              <span className="script">Welcome to Yarn Whisper</span>
               <h1>{b.title || heroTitle}</h1>
               <p>{b.subtitle || heroSubtitle}</p>
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                <Link href={b.link || '/shop'} className="btn">Shop Handmade 🧶</Link>
-                <Link href="/campaigns" className="btn btn-outline">View Campaigns</Link>
+                <Link href={b.link || '/shop'} className="btn">Shop the collection</Link>
+                <Link href="/campaigns" className="btn btn-outline">Campaigns</Link>
               </div>
+            </div>
+            <div className="hero-media">
+              <img src={b.image_url} alt={b.title || 'Yarn Whisper'} />
             </div>
           </div>
         ))}

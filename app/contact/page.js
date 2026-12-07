@@ -1,6 +1,7 @@
 import { getSettings } from '@/lib/supabase';
 import Reveal from '@/components/Reveal';
 import { CrochetFlower } from '@/components/YarnDecor';
+import { Icon } from '@/components/Icons';
 
 export const metadata = { title: 'Contact' };
 
@@ -19,27 +20,27 @@ export default async function Contact() {
         <Reveal>
           <div className="cats" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
             <a className="cat-tile" href={fb} target="_blank" rel="noopener">
-              <span className="emoji">💬</span>
+              <span className="tile-icon"><Icon name="chat" size={26} /></span>
               <h3>Facebook</h3>
               <small>Message our page — fastest reply</small>
             </a>
             {s.whatsapp ? (
               <a className="cat-tile" href={'https://wa.me/' + s.whatsapp.replace(/\D/g, '')} target="_blank" rel="noopener">
-                <span className="emoji">📱</span>
+                <span className="tile-icon"><Icon name="phone" size={26} /></span>
                 <h3>WhatsApp</h3>
                 <small>{s.whatsapp}</small>
               </a>
             ) : null}
             {s.contact_email ? (
               <a className="cat-tile" href={'mailto:' + s.contact_email}>
-                <span className="emoji">✉️</span>
+                <span className="tile-icon"><Icon name="mail" size={26} /></span>
                 <h3>Email</h3>
                 <small>{s.contact_email}</small>
               </a>
             ) : null}
             {s.instagram ? (
               <a className="cat-tile" href={s.instagram} target="_blank" rel="noopener">
-                <span className="emoji">📸</span>
+                <span className="tile-icon"><Icon name="camera" size={26} /></span>
                 <h3>Instagram</h3>
                 <small>See our latest makes</small>
               </a>

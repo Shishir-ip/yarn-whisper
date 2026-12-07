@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { adm, ImagePicker, Toggle } from '@/components/AdminBits';
 import { useCart } from '@/components/CartContext';
 import { effectivePrice, tk } from '@/lib/utils';
+import { Icon } from '@/components/Icons';
+import Empty from '@/components/Empty';
 
 const EMPTY = { name: '', category: 'Flowers', price: '', discount_percent: 0, stock: '', description: '', images: [], variants: [], active: true, featured: false };
 const CATS = ['Flowers', 'Clips', 'Keychains', 'Amigurumi', 'Home Decor', 'Accessories', 'Other'];
@@ -87,8 +89,8 @@ export default function AdminProducts() {
         </div>
       )}
 
-      {!list ? <div className="empty"><span className="big">🧶</span><h3>Loading…</h3></div> : list.length === 0 ? (
-        <div className="empty"><span className="big">🪡</span><h3>No products yet</h3><p>Add your first creation with the button above.</p></div>
+      {!list ? <Empty icon="yarn" title="Loading…" /> : list.length === 0 ? (
+        <Empty icon="needle" title="No products yet">Add your first creation with the button above.</Empty>
       ) : (
         <div className="table-wrap">
           <table className="adm">
@@ -97,7 +99,7 @@ export default function AdminProducts() {
               {list.map(p => (
                 <tr key={p.id}>
                   <td><img className="thumb" src={p.images?.[0] || '/logo.jpg'} alt="" /></td>
-                  <td data-label="Name"><strong>{p.name}</strong>{p.featured && <span title="Featured"> ⭐</span>}</td>
+                  <td data-label="Name"><strong>{p.name}</strong>{p.featured && <span title="Featured" style={{ color: 'var(--gold)', verticalAlign: '-2px' }}> <Icon name="star" size={14} /></span>}</td>
                   <td data-label="Category">{p.category}</td>
                   <td data-label="Price">{tk(effectivePrice(p))}{p.discount_percent > 0 && <span style={{ color: 'var(--terra)', fontSize: '.8rem' }}> (-{p.discount_percent}%)</span>}</td>
                   <td data-label="Stock">{p.stock === null ? '∞' : p.stock}</td>

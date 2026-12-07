@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { Icon } from './Icons';
 
 export function ScrollProgress() {
   const [p, setP] = useState(0);
@@ -27,7 +28,7 @@ export function BackToTop() {
   }, []);
   return (
     <button className={'back-top' + (show ? ' show' : '')} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Back to top">
-      🧶
+      <Icon name="yarn" size={22} />
     </button>
   );
 }
