@@ -38,7 +38,7 @@ export default function WishlistPage() {
           </>
         ) : (
           <div className="grid-products">
-            {items.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 60}><ProductCard product={p} /></Reveal>)}
+            {items.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 75}><ProductCard product={p} /></Reveal>)}
           </div>
         )}
       </div>

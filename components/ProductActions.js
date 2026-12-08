@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useCart } from './CartContext';
 import { effectivePrice, tk, SITE_URL } from '@/lib/utils';
 import { Icon } from './Icons';
+import { flyToCart } from './FlyToCart';
 
 // Yarn-tone palette for colour swatches. Unknown names fall back to text chips.
 const YARN_COLORS = {
@@ -40,8 +41,8 @@ export default function ProductActions({ product, whatsapp }) {
   const price = effectivePrice(product);
   const out = product.stock !== null && product.stock !== undefined && Number(product.stock) <= 0;
 
-  const add = () => addItem(product, sel, qty);
-  const buy = () => { addItem(product, sel, qty, true); router.push('/checkout'); };
+  const add = (e) => { flyToCart(e.currentTarget, product.images?.[0]); addItem(product, sel, qty); };
+  const buy = (e) => { flyToCart(e.currentTarget, product.images?.[0]); addItem(product, sel, qty, true); router.push('/checkout'); };
 
   return (
     <>

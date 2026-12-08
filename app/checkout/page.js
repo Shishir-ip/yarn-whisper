@@ -6,6 +6,7 @@ import { effectivePrice, tk } from '@/lib/utils';
 import { CrochetFlower } from '@/components/YarnDecor';
 import { Icon } from '@/components/Icons';
 import Empty from '@/components/Empty';
+import CountUp from '@/components/CountUp';
 
 export default function CheckoutPage() {
   const { items, subtotal, total, savings, clear, loaded } = useCart();
@@ -157,7 +158,7 @@ export default function CheckoutPage() {
             </p>
             <div className="trust-line">
               <Icon name="yarn" size={15} />
-              Handmade in Bangladesh{delivered > 0 ? <> · <strong>{delivered}</strong> order{delivered === 1 ? '' : 's'} delivered with love</> : ''}
+              Handmade in Bangladesh{delivered > 0 ? <> · <strong><CountUp value={delivered} /></strong> order{delivered === 1 ? '' : 's'} delivered with love</> : ''}
             </div>
           </form>
           <div className="summary">

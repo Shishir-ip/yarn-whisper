@@ -15,6 +15,7 @@ export default function ProductCard({ product }) {
         {hasDiscount && <span className="pcard-badge">-{p.discount_percent}%</span>}
         {lowStock && <span className="pcard-badge stock">Only {p.stock} left</span>}
         <Img src={p.images?.[0] || '/logo.jpg'} alt={p.name} width={600} height={600} sizes="(max-width: 720px) 50vw, 25vw" />
+        {p.images?.[1] && <Img src={p.images[1]} alt="" width={600} height={600} sizes="(max-width: 720px) 50vw, 25vw" className="img-alt" />}
       </Link>
       <WishButton product={p} className="on-card" />
       <div className="pcard-body">

@@ -57,7 +57,7 @@ export default async function Shop({ searchParams }) {
         </Suspense>
         {products.length ? (
           <div className="grid-products">
-            {products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 60}><ProductCard product={p} /></Reveal>)}
+            {products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 75}><ProductCard product={p} /></Reveal>)}
           </div>
         ) : emptyCat && !q ? (
           <Empty icon="needle" title={`${cat} — coming soon`}>

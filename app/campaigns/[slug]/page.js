@@ -46,7 +46,7 @@ export default async function CampaignPage({ params }) {
         </div>
         {products.length ? (
           <div className="grid-products">
-            {products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 70}><ProductCard product={p} /></Reveal>)}
+            {products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 80}><ProductCard product={p} /></Reveal>)}
           </div>
         ) : (
           <Empty icon="yarn" title="Pieces for this collection are coming soon" />

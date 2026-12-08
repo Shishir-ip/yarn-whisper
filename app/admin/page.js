@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { adm } from '@/components/AdminBits';
 import { STATUS_META, tk } from '@/lib/utils';
 import Empty from '@/components/Empty';
+import CountUp from '@/components/CountUp';
 
 function SalesChart({ daily }) {
   const max = Math.max(1, ...daily.map(d => d.orders));
@@ -35,11 +36,11 @@ export default function AdminDashboard() {
     <>
       <div className="admin-head"><h1>Dashboard</h1><Link href="/admin/products" className="btn btn-sm">+ Add Product</Link></div>
       <div className="stat-grid">
-        <div className="stat-card"><div className="n">{stats.orders}</div><div className="l">Total Orders</div></div>
-        <div className="stat-card"><div className="n">{tk(stats.revenue)}</div><div className="l">Revenue (excl. cancelled)</div></div>
-        <div className="stat-card"><div className="n">{stats.pending}</div><div className="l">Pending Orders</div></div>
-        <div className="stat-card"><div className="n">{stats.products}</div><div className="l">Products</div></div>
-        <div className="stat-card"><div className="n">{stats.activeCampaigns}</div><div className="l">Live Campaigns</div></div>
+        <div className="stat-card"><div className="n"><CountUp value={stats.orders} /></div><div className="l">Total Orders</div></div>
+        <div className="stat-card"><div className="n"><CountUp value={stats.revenue} format={tk} /></div><div className="l">Revenue (excl. cancelled)</div></div>
+        <div className="stat-card"><div className="n"><CountUp value={stats.pending} /></div><div className="l">Pending Orders</div></div>
+        <div className="stat-card"><div className="n"><CountUp value={stats.products} /></div><div className="l">Products</div></div>
+        <div className="stat-card"><div className="n"><CountUp value={stats.activeCampaigns} /></div><div className="l">Live Campaigns</div></div>
       </div>
       {stats.daily && (
         <div className="stat-card" style={{ marginBottom: 26 }}>

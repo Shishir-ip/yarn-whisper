@@ -95,6 +95,7 @@ export default async function Home() {
         const meta = CATS.find(([n]) => n === name);
         return (
           <section className="section cat-section" key={name}>
+            {ci > 0 && <div className="stitch-divider" aria-hidden="true" style={{ marginBottom: 40 }} />}
             {ci === 0 && <YarnBall className="float-a" size={84} style={{ top: 0, right: '3%' }} />}
             {ci === 1 && <CrochetFlower className="float-b" size={60} style={{ bottom: 10, left: '2%' }} />}
             <div className="container">
@@ -106,7 +107,7 @@ export default async function Home() {
               </Reveal>
               <div className="prow">
                 {list.slice(0, 4).map((p, i) => (
-                  <Reveal key={p.id} delay={i * 60}><ProductCard product={p} /></Reveal>
+                  <Reveal key={p.id} delay={i * 80}><ProductCard product={p} /></Reveal>
                 ))}
               </div>
             </div>

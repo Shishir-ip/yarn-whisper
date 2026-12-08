@@ -94,7 +94,7 @@ export default async function CategoryPage({ params }) {
           <p>{seo.intro}</p>
         </div>
         <div className="grid-products">
-          {list.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 60}><ProductCard product={p} /></Reveal>)}
+          {list.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 75}><ProductCard product={p} /></Reveal>)}
         </div>
 
         <div className="prose" style={{ marginTop: 40, maxWidth: 860 }}>
