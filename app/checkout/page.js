@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/components/CartContext';
 import { effectivePrice, tk } from '@/lib/utils';
@@ -18,6 +18,11 @@ export default function CheckoutPage() {
   const [coupon, setCoupon] = useState(null); // { code, percent }
   const [couponErr, setCouponErr] = useState('');
   const [couponBusy, setCouponBusy] = useState(false);
+  const [delivered, setDelivered] = useState(0);
+
+  useEffect(() => {
+    fetch('/api/stats').then(r => r.ok ? r.json() : null).then(d => d && setDelivered(d.delivered || 0)).catch(() => {});
+  }, []);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
   const couponDiscount = coupon ? Math.round(total * coupon.percent / 100) : 0;
@@ -150,6 +155,10 @@ export default function CheckoutPage() {
             <p style={{ fontSize: '.82rem', color: '#97765c', marginTop: 12, textAlign: 'center' }}>
               Payment & delivery are arranged when we contact you. No online payment needed.
             </p>
+            <div className="trust-line">
+              <Icon name="yarn" size={15} />
+              Handmade in Bangladesh{delivered > 0 ? <> · <strong>{delivered}</strong> order{delivered === 1 ? '' : 's'} delivered with love</> : ''}
+            </div>
           </form>
           <div className="summary">
             <h3>Your Items</h3>

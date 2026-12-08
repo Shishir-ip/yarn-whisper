@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { effectivePrice, tk } from '@/lib/utils';
 import QuickAdd from './QuickAdd';
 import Img from './Img';
+import { WishButton } from './Wishlist';
 
 export default function ProductCard({ product }) {
   const p = product;
@@ -15,6 +16,7 @@ export default function ProductCard({ product }) {
         {lowStock && <span className="pcard-badge stock">Only {p.stock} left</span>}
         <Img src={p.images?.[0] || '/logo.jpg'} alt={p.name} width={600} height={600} sizes="(max-width: 720px) 50vw, 25vw" />
       </Link>
+      <WishButton product={p} className="on-card" />
       <div className="pcard-body">
         <span className="pcard-cat">{p.category || 'Handmade'}</span>
         <Link href={'/product/' + p.slug} className="pcard-name">{p.name}</Link>

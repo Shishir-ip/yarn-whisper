@@ -6,6 +6,31 @@ import { STATUSES, STATUS_META, tk } from '@/lib/utils';
 import { Icon } from '@/components/Icons';
 import Empty from '@/components/Empty';
 
+function DeliveryNoteEditor({ order, onSaved }) {
+  const { toast } = useCart();
+  const [v, setV] = useState(order.delivery_note || '');
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    setBusy(true);
+    try {
+      await adm('orders/' + order.id, { method: 'PATCH', body: { delivery_note: v } });
+      toast('Delivery note saved ✓');
+      onSaved(v);
+    } catch (e) { toast(e.message); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div style={{ marginTop: 12 }}>
+      <strong style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="truck" size={15} /> Delivery note (shown to customer on Track page)</strong>
+      <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+        <input value={v} onChange={e => setV(e.target.value)} placeholder="e.g. Arriving Thursday via Sundarban courier"
+          style={{ flex: 1, minWidth: 200, background: 'var(--paper)', border: '1.5px solid var(--line)', borderRadius: 10, padding: '8px 12px', outline: 'none' }} />
+        <button className="btn btn-sm" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save Note'}</button>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminOrders() {
   const { toast } = useCart();
   const [list, setList] = useState(null);
@@ -123,6 +148,7 @@ export default function AdminOrders() {
                             <p style={{ marginTop: 6 }}>{o.address}</p>
                             <p style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="phone" size={14} /> <a href={'tel:' + o.phone} style={{ color: 'var(--brown)', fontWeight: 700 }}>{o.phone}</a></p>
                             {o.note && <p style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="note" size={14} /> {o.note}</p>}
+                            <DeliveryNoteEditor order={o} onSaved={note => setList(l => l.map(x => x.id === o.id ? { ...x, delivery_note: note } : x))} />
                           </div>
                         </div>
                       </td>

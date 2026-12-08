@@ -35,6 +35,10 @@ const PATHS = {
   plus: <path d="M12 5v14M5 12h14" />,
   edit: <><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></>,
   trash: <><path d="M4.5 6.5h15" /><path d="M8 6.5V4.5h8v2" /><path d="M6.5 6.5 7.5 20h9l1-13.5" /><path d="M10 10.5v6M14 10.5v6" /></>,
+  heart: <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z" />,
+  send: <><path d="M20.5 3.5 3.5 10.5l6 2.5 2.5 6 8.5-15.5Z" /><path d="M9.5 13 20.5 3.5" /></>,
+  globe: <><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c-5.5 5-5.5 12 0 17 5.5-5 5.5-12 0-17Z" /></>,
+  clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></>,
 };
 
 export function Icon({ name, size = 18, strokeWidth = 1.5, className = '', style }) {

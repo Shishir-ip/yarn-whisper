@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { sb, dbList } from '@/lib/supabase';
+import { isScheduledLive } from '@/lib/utils';
 import ProductCard from '@/components/ProductCard';
 import Reveal from '@/components/Reveal';
 import Empty from '@/components/Empty';
@@ -27,7 +28,7 @@ export default async function CampaignPage({ params }) {
     const { data } = await s.from('campaigns').select('*').eq('slug', slug).eq('active', true).maybeSingle();
     campaign = data;
   }
-  if (!campaign) notFound();
+  if (!campaign || !isScheduledLive(campaign)) notFound();
   const all = await dbList('products', { filter: { active: true } });
   const ids = campaign.product_ids || [];
   const products = ids.map(id => all.find(p => p.id === id)).filter(Boolean);

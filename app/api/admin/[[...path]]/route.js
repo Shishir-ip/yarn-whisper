@@ -1,11 +1,19 @@
 import { NextResponse } from 'next/server';
 import { sb, getSettings, setSetting } from '@/lib/supabase';
 import { isAdmin, adminPassword, sessionToken, ADMIN_COOKIE } from '@/lib/auth';
-import { slugify, STATUSES } from '@/lib/utils';
+import { slugify, STATUSES, STATUS_META } from '@/lib/utils';
 import { setupWebhook, sendTelegram, tgCall } from '@/lib/telegram';
 
 const json = (d, status = 200) => NextResponse.json(d, { status: typeof status === 'object' ? status.status : status });
-const SETTING_KEYS = ['announcement', 'facebook_url', 'instagram_url', 'whatsapp', 'contact_email', 'hero_title', 'hero_subtitle', 'delivery_note', 'telegram_bot_token', 'telegram_chat_id'];
+const SETTING_KEYS = ['announcement', 'facebook_url', 'instagram_url', 'whatsapp', 'contact_email', 'hero_title', 'hero_subtitle', 'delivery_note', 'telegram_bot_token', 'telegram_chat_id', 'testimonials', 'telegram_url', 'other_label', 'other_url', 'contact_hours'];
+const REQUEST_STATUSES = ['new', 'contacted', 'completed', 'declined'];
+
+// datetime-local values from admin (Bangladesh time) → ISO, or null.
+const parseSchedule = v => {
+  if (!v) return null;
+  const d = new Date(String(v).includes('+') || String(v).endsWith('Z') ? v : v + '+06:00');
+  return isNaN(d.getTime()) ? null : d.toISOString();
+};
 
 function cleanProduct(b) {
   return {
@@ -104,9 +112,10 @@ export async function GET(req, { params }) {
       },
     });
   }
-  if (['products', 'banners', 'campaigns', 'orders', 'coupons'].includes(resource)) {
+  if (['products', 'banners', 'campaigns', 'orders', 'coupons', 'custom-requests'].includes(resource)) {
+    const table = resource === 'custom-requests' ? 'custom_requests' : resource;
     const orderCol = resource === 'banners' ? 'sort_order' : 'created_at';
-    const { data, error } = await s.from(resource).select('*').order(orderCol, { ascending: resource === 'banners' });
+    const { data, error } = await s.from(table).select('*').order(orderCol, { ascending: resource === 'banners' });
     if (error) return json({ error: error.message }, { status: 500 });
     return json(data || []);
   }
@@ -181,6 +190,7 @@ export async function POST(req, { params }) {
       title: String(body.title || '').slice(0, 160), subtitle: String(body.subtitle || '').slice(0, 300),
       image_url: String(body.image_url || ''), link: String(body.link || '/shop'),
       active: body.active !== false, sort_order: parseInt(body.sort_order) || 0,
+      starts_at: parseSchedule(body.starts_at), ends_at: parseSchedule(body.ends_at),
     };
     if (!row.image_url) return json({ error: 'Banner image is required' }, { status: 400 });
     const { data, error } = await s.from('banners').insert(row).select().single();
@@ -192,6 +202,7 @@ export async function POST(req, { params }) {
       name: String(body.name || '').trim().slice(0, 160), description: String(body.description || '').slice(0, 2000),
       banner_image: String(body.banner_image || ''), product_ids: Array.isArray(body.product_ids) ? body.product_ids : [],
       active: body.active !== false,
+      starts_at: parseSchedule(body.starts_at), ends_at: parseSchedule(body.ends_at),
     };
     if (!row.name) return json({ error: 'Name is required' }, { status: 400 });
     row.slug = await uniqueSlug('campaigns', body.slug || row.name);
@@ -219,7 +230,17 @@ export async function PUT(req, { params }) {
 
   if (resource === 'settings' && !id) {
     for (const [k, v] of Object.entries(body)) {
-      if (SETTING_KEYS.includes(k)) await setSetting(k, v);
+      if (!SETTING_KEYS.includes(k)) continue;
+      if (k === 'testimonials') {
+        const list = (Array.isArray(v) ? v : []).filter(t => t && String(t.text || '').trim()).slice(0, 8).map(t => ({
+          name: String(t.name || '').trim().slice(0, 80),
+          text: String(t.text || '').trim().slice(0, 400),
+          rating: Math.min(5, Math.max(1, parseInt(t.rating) || 5)),
+        }));
+        await setSetting(k, list);
+      } else {
+        await setSetting(k, v);
+      }
     }
     return json({ ok: true });
   }
@@ -236,6 +257,7 @@ export async function PUT(req, { params }) {
       title: String(body.title || '').slice(0, 160), subtitle: String(body.subtitle || '').slice(0, 300),
       image_url: String(body.image_url || ''), link: String(body.link || '/shop'),
       active: body.active !== false, sort_order: parseInt(body.sort_order) || 0,
+      starts_at: parseSchedule(body.starts_at), ends_at: parseSchedule(body.ends_at),
     };
     const { data, error } = await s.from('banners').update(row).eq('id', id).select().single();
     if (error) return json({ error: error.message }, { status: 500 });
@@ -246,6 +268,7 @@ export async function PUT(req, { params }) {
       name: String(body.name || '').trim().slice(0, 160), description: String(body.description || '').slice(0, 2000),
       banner_image: String(body.banner_image || ''), product_ids: Array.isArray(body.product_ids) ? body.product_ids : [],
       active: body.active !== false,
+      starts_at: parseSchedule(body.starts_at), ends_at: parseSchedule(body.ends_at),
     };
     row.slug = await uniqueSlug('campaigns', body.slug || row.name, id);
     const { data, error } = await s.from('campaigns').update(row).eq('id', id).select().single();
@@ -269,8 +292,32 @@ export async function PATCH(req, { params }) {
   if (!s) return json({ error: 'Database not connected' }, { status: 503 });
   const body = await req.json().catch(() => ({}));
   if (resource === 'orders' && id) {
-    if (!STATUSES.includes(body.status)) return json({ error: 'Invalid status' }, { status: 400 });
-    const { data, error } = await s.from('orders').update({ status: body.status, updated_at: new Date().toISOString() }).eq('id', id).select().single();
+    const upd = { updated_at: new Date().toISOString() };
+    if (body.status !== undefined) {
+      if (!STATUSES.includes(body.status)) return json({ error: 'Invalid status' }, { status: 400 });
+      upd.status = body.status;
+    }
+    if (body.delivery_note !== undefined) upd.delivery_note = String(body.delivery_note || '').slice(0, 300);
+    if (!upd.status && upd.delivery_note === undefined) return json({ error: 'Nothing to update' }, { status: 400 });
+    const { data, error } = await s.from('orders').update(upd).eq('id', id).select().single();
+    if (error) return json({ error: error.message }, { status: 500 });
+    if (upd.status) {
+      try {
+        await sendTelegram(`${STATUS_META[upd.status].icon} <b>${data.order_number}</b> marked <b>${upd.status}</b> from the admin panel.` +
+          (upd.delivery_note !== undefined && data.delivery_note ? `\n📝 Delivery note: ${data.delivery_note}` : ''));
+      } catch (e) { console.error('status notify failed', e.message); }
+    }
+    return json(data);
+  }
+  if (resource === 'custom-requests' && id) {
+    const upd = {};
+    if (body.status !== undefined) {
+      if (!REQUEST_STATUSES.includes(body.status)) return json({ error: 'Invalid status' }, { status: 400 });
+      upd.status = body.status;
+    }
+    if (body.admin_note !== undefined) upd.admin_note = String(body.admin_note || '').slice(0, 500);
+    if (!Object.keys(upd).length) return json({ error: 'Nothing to update' }, { status: 400 });
+    const { data, error } = await s.from('custom_requests').update(upd).eq('id', id).select().single();
     if (error) return json({ error: error.message }, { status: 500 });
     return json(data);
   }
@@ -282,8 +329,9 @@ export async function DELETE(req, { params }) {
   const [resource, id] = (await params).path || [];
   const s = sb();
   if (!s) return json({ error: 'Database not connected' }, { status: 503 });
-  if (['products', 'banners', 'campaigns', 'coupons'].includes(resource) && id) {
-    const { error } = await s.from(resource).delete().eq('id', id);
+  if (['products', 'banners', 'campaigns', 'coupons', 'custom-requests'].includes(resource) && id) {
+    const table = resource === 'custom-requests' ? 'custom_requests' : resource;
+    const { error } = await s.from(table).delete().eq('id', id);
     if (error) return json({ error: error.message }, { status: 500 });
     return json({ ok: true });
   }

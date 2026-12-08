@@ -55,6 +55,9 @@ function TrackInner() {
           <div style={{ fontSize: '.9rem', color: '#6d4c35' }}>
             {order.items.map((i, k) => <div key={k}>• {i.name} × {i.qty}</div>)}
           </div>
+          {order.delivery_note && (
+            <div className="delivery-note"><Icon name="truck" size={16} /> <span>{order.delivery_note}</span></div>
+          )}
           {order.status === 'cancelled' ? (
             <Empty icon="close" title="Order Cancelled" style={{ padding: '30px 0 10px' }}>{STATUS_META.cancelled.desc} Contact us if you have questions.</Empty>
           ) : (
@@ -128,6 +131,9 @@ function RecentOrders() {
                     <span key={j}>• {i.name}{i.variants && Object.keys(i.variants).length ? ' (' + Object.values(i.variants).join(', ') + ')' : ''} × {i.qty}</span>
                   ))}
                 </div>
+                {d?.delivery_note && (
+                  <div className="delivery-note"><Icon name="truck" size={15} /> <span>{d.delivery_note}</span></div>
+                )}
                 {status === 'cancelled' ? (
                   <p style={{ marginTop: 12, fontSize: '.88rem', color: 'var(--red)' }}>{STATUS_META.cancelled.desc} Contact us if you have questions.</p>
                 ) : status && status !== 'unknown' ? (

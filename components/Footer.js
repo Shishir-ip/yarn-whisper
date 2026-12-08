@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Img from './Img';
 
-export default function Footer({ facebook, instagram, whatsapp, email }) {
+export default function Footer({ facebook, instagram, whatsapp, email, telegram, otherLabel, otherUrl }) {
   const path = usePathname();
   if (path.startsWith('/admin')) return null;
   return (
@@ -27,6 +27,8 @@ export default function Footer({ facebook, instagram, whatsapp, email }) {
           <h4>Explore</h4>
           <Link href="/shop">Shop All</Link>
           <Link href="/campaigns">Campaigns</Link>
+          <Link href="/custom-order">Request a Custom Piece</Link>
+          <Link href="/wishlist">Wishlist</Link>
           <Link href="/track">Track Your Order</Link>
           <Link href="/faq">FAQ & Policies</Link>
         </div>
@@ -37,7 +39,9 @@ export default function Footer({ facebook, instagram, whatsapp, email }) {
           {facebook ? <a href={facebook} target="_blank" rel="noopener">Facebook Page</a> : null}
           {instagram ? <a href={instagram} target="_blank" rel="noopener">Instagram</a> : null}
           {whatsapp ? <a href={'https://wa.me/' + whatsapp.replace(/\D/g, '')} target="_blank" rel="noopener">WhatsApp</a> : null}
+          {telegram ? <a href={telegram} target="_blank" rel="noopener">Telegram</a> : null}
           {email ? <a href={'mailto:' + email}>{email}</a> : null}
+          {otherUrl ? <a href={otherUrl} target="_blank" rel="noopener">{otherLabel || 'More'}</a> : null}
         </div>
       </div>
       <div className="footer-bottom">

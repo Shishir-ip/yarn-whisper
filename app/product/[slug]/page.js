@@ -8,6 +8,8 @@ import Reveal from '@/components/Reveal';
 import { YarnBall } from '@/components/YarnDecor';
 import { Icon } from '@/components/Icons';
 import { effectivePrice, tk, SITE_URL } from '@/lib/utils';
+import { WishButton } from '@/components/Wishlist';
+import { TrackView } from '@/components/RecentlyViewed';
 
 export const revalidate = 60;
 
@@ -79,6 +81,7 @@ export default async function ProductPage({ params }) {
   return (
     <div className="page-enter section" style={{ overflow: 'hidden' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <TrackView slug={product.slug} />
       <YarnBall className="float-b" size={70} style={{ top: 40, right: '2%' }} />
       <div className="container">
         <p style={{ fontSize: '.88rem', color: '#97765c', marginBottom: 22 }}>
@@ -88,7 +91,10 @@ export default async function ProductPage({ params }) {
           <Gallery images={product.images} name={product.name} />
           <div className="pd-info">
             <span className="pcard-cat">{product.category || 'Handmade'}</span>
-            <h1>{product.name}</h1>
+            <div className="pd-title-row">
+              <h1>{product.name}</h1>
+              <WishButton product={product} showLabel />
+            </div>
             <div className="pd-price">
               <span className="price-now">{tk(price)}</span>
               {hasDiscount && <>

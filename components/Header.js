@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useCart } from './CartContext';
+import { useWishlist } from './Wishlist';
 import { Icon } from './Icons';
 import Img from './Img';
 
@@ -15,6 +16,7 @@ export default function Header({ announcement }) {
   const path = usePathname();
   const router = useRouter();
   const { count } = useCart();
+  const { count: wishCount } = useWishlist();
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [q, setQ] = useState('');
@@ -52,6 +54,10 @@ export default function Header({ announcement }) {
           <button className="search-toggle" onClick={() => setSearchOpen(o => !o)} aria-label="Search" aria-expanded={searchOpen}>
             <Icon name={searchOpen ? 'close' : 'search'} size={20} />
           </button>
+          <Link href="/wishlist" className="cart-btn wish-link" aria-label="Wishlist">
+            <Icon name="heart" size={20} />
+            {wishCount > 0 && <span className="cart-count" key={wishCount}>{wishCount}</span>}
+          </Link>
           <Link href="/cart" className="cart-btn" aria-label="Cart">
             <Icon name="basket" size={20} />
             {count > 0 && <span className="cart-count" key={count}>{count}</span>}

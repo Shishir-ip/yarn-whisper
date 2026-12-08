@@ -1,9 +1,12 @@
 import Link from 'next/link';
 import { dbList, getSettings } from '@/lib/supabase';
+import { isScheduledLive } from '@/lib/utils';
 import HeroCarousel from '@/components/HeroCarousel';
 import ProductCard from '@/components/ProductCard';
 import Reveal from '@/components/Reveal';
 import Empty from '@/components/Empty';
+import Testimonials from '@/components/Testimonials';
+import RecentlyViewed from '@/components/RecentlyViewed';
 import { Icon } from '@/components/Icons';
 import { YarnBall, CrochetFlower, ThreadLine } from '@/components/YarnDecor';
 import Img from '@/components/Img';
@@ -20,12 +23,14 @@ const CATS = [
 ];
 
 export default async function Home() {
-  const [banners, products, campaigns, settings] = await Promise.all([
+  const [allBanners, products, allCampaigns, settings] = await Promise.all([
     dbList('banners', { order: 'sort_order', asc: true, filter: { active: true } }),
     dbList('products', { filter: { active: true } }),
     dbList('campaigns', { filter: { active: true } }),
     getSettings(),
   ]);
+  const banners = allBanners.filter(b => isScheduledLive(b));
+  const campaigns = allCampaigns.filter(c => isScheduledLive(c));
 
   const byCat = new Map();
   for (const p of products) {
@@ -112,11 +117,18 @@ export default async function Home() {
 
       <ThreadLine />
 
+      <Testimonials items={settings.testimonials} />
+
+      <RecentlyViewed />
+
       <section className="home-note">
         <div className="container">
           <Reveal>
             <p>Every piece is crocheted by hand in Bangladesh — no two are exactly alike.</p>
-            <Link href="/about" className="see-all">Read our story <Icon name="arrowRight" size={15} /></Link>
+            <div className="home-note-links">
+              <Link href="/about" className="see-all">Read our story <Icon name="arrowRight" size={15} /></Link>
+              <Link href="/custom-order" className="see-all">Request a custom piece <Icon name="needle" size={15} /></Link>
+            </div>
           </Reveal>
         </div>
       </section>

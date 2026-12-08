@@ -37,7 +37,8 @@ export default async function RootLayout({ children }) {
           <ScrollProgress />
           <Header announcement={s.announcement || ''} />
           <main>{children}</main>
-          <Footer facebook={s.facebook_url} instagram={s.instagram_url} whatsapp={s.whatsapp} email={s.contact_email} />
+          <Footer facebook={s.facebook_url} instagram={s.instagram_url} whatsapp={s.whatsapp} email={s.contact_email}
+            telegram={s.telegram_url} otherLabel={s.other_label} otherUrl={s.other_url} />
           <BackToTop />
         </CartProvider>
       </body>

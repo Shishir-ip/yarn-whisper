@@ -28,6 +28,8 @@ create table if not exists banners (
   link text default '/shop',
   active boolean not null default true,
   sort_order int not null default 0,
+  starts_at timestamptz,
+  ends_at timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -39,6 +41,8 @@ create table if not exists campaigns (
   banner_image text default '',
   product_ids jsonb not null default '[]',
   active boolean not null default true,
+  starts_at timestamptz,
+  ends_at timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -56,8 +60,21 @@ create table if not exists orders (
   coupon_discount numeric not null default 0,
   total numeric not null default 0,
   status text not null default 'pending',
+  delivery_note text default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
+);
+
+create table if not exists custom_requests (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  name text not null,
+  phone text not null,
+  description text not null,
+  photo_url text default '',
+  budget text default '',
+  status text not null default 'new',
+  admin_note text default ''
 );
 
 create table if not exists coupons (
@@ -90,6 +107,7 @@ alter table campaigns enable row level security;
 alter table orders enable row level security;
 alter table coupons enable row level security;
 alter table settings enable row level security;
+alter table custom_requests enable row level security;
 
 -- Public bucket for product photos uploaded from the admin panel.
 insert into storage.buckets (id, name, public)
@@ -109,5 +127,10 @@ insert into settings (key, value) values
   ('contact_email', '""'),
   ('hero_title', '"Bespoke Crochet Artistry"'),
   ('hero_subtitle', '"Handmade flowers, clips, keychains and keepsakes — crocheted stitch by stitch, just for you."'),
-  ('delivery_note', '"Delivery all over Bangladesh. Charges confirmed when we contact you."')
+  ('delivery_note', '"Delivery all over Bangladesh. Charges confirmed when we contact you."'),
+  ('testimonials', '[]'),
+  ('telegram_url', '""'),
+  ('other_label', '""'),
+  ('other_url', '""'),
+  ('contact_hours', '"We usually reply within a few hours, every day 10am–10pm (BST)."')
 on conflict (key) do nothing;

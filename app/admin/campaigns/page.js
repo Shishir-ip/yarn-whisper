@@ -4,7 +4,16 @@ import { adm, ImagePicker, Toggle } from '@/components/AdminBits';
 import { useCart } from '@/components/CartContext';
 import Empty from '@/components/Empty';
 
-const EMPTY = { name: '', description: '', banner_image: '', product_ids: [], active: true };
+const EMPTY = { name: '', description: '', banner_image: '', product_ids: [], active: true, starts_at: '', ends_at: '' };
+
+const toLocal = iso => iso ? new Date(new Date(iso).getTime() + 6 * 3600000).toISOString().slice(0, 16) : '';
+const schedState = c => {
+  if (!c.active) return ['Hidden', 'st-cancelled'];
+  const now = Date.now();
+  if (c.starts_at && new Date(c.starts_at).getTime() > now) return ['Scheduled', 'st-pending'];
+  if (c.ends_at && new Date(c.ends_at).getTime() < now) return ['Ended', 'st-cancelled'];
+  return ['Live', 'st-delivered'];
+};
 
 export default function AdminCampaigns() {
   const { toast } = useCart();
@@ -49,6 +58,7 @@ export default function AdminCampaigns() {
       </div>
       <p style={{ color: '#97765c', marginBottom: 20, fontSize: '.93rem' }}>
         Campaigns are curated collections with their own page — perfect for seasonal offers and launches.
+        Set <strong>Live from / until</strong> to schedule them automatically.
       </p>
 
       {editing && (
@@ -57,6 +67,8 @@ export default function AdminCampaigns() {
           <div className="form-grid">
             <div className="field"><label>Name *</label><input value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} placeholder="Spring Blossom Festival" /></div>
             <div className="field" style={{ paddingTop: 26 }}><Toggle checked={editing.active} onChange={v => setEditing({ ...editing, active: v })} label="Live on website" /></div>
+            <div className="field"><label>Live from (optional, BD time)</label><input type="datetime-local" value={editing.starts_at || ''} onChange={e => setEditing({ ...editing, starts_at: e.target.value })} /></div>
+            <div className="field"><label>Live until (optional, BD time)</label><input type="datetime-local" value={editing.ends_at || ''} onChange={e => setEditing({ ...editing, ends_at: e.target.value })} /></div>
             <div className="field full"><label>Description</label><textarea value={editing.description} onChange={e => setEditing({ ...editing, description: e.target.value })} placeholder="What's special about this collection?" /></div>
             <div className="field full"><label>Campaign banner (wide image)</label>
               <ImagePicker single images={editing.banner_image ? [editing.banner_image] : []} onChange={imgs => setEditing({ ...editing, banner_image: imgs[0] || '' })} toast={toast} />
@@ -96,9 +108,14 @@ export default function AdminCampaigns() {
                   <td data-label="Name"><strong>{c.name}</strong></td>
                   <td data-label="Products">{(c.product_ids || []).length}</td>
                   <td data-label="Page"><a href={'/campaigns/' + c.slug} target="_blank" style={{ color: 'var(--brown)', fontWeight: 700 }}>/campaigns/{c.slug}</a></td>
-                  <td data-label="Status"><span className={'status-pill ' + (c.active ? 'st-delivered' : 'st-cancelled')}>{c.active ? 'Live' : 'Hidden'}</span></td>
+                  <td data-label="Status">{(() => { const [label, cls] = schedState(c); return <span className={'status-pill ' + cls}>{label}</span>; })()}
+                    {(c.starts_at || c.ends_at) && <div style={{ fontSize: '.76rem', color: '#97765c', marginTop: 4 }}>
+                      {c.starts_at ? 'from ' + new Date(c.starts_at).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}
+                      {c.ends_at ? ' until ' + new Date(c.ends_at).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}
+                    </div>}
+                  </td>
                   <td data-label="" style={{ whiteSpace: 'nowrap' }}>
-                    <button className="btn btn-ghost btn-sm" onClick={() => setEditing({ ...c, product_ids: c.product_ids || [] })}>Edit</button>{' '}
+                    <button className="btn btn-ghost btn-sm" onClick={() => setEditing({ ...c, product_ids: c.product_ids || [], starts_at: toLocal(c.starts_at), ends_at: toLocal(c.ends_at) })}>Edit</button>{' '}
                     <button className="btn btn-danger btn-sm" onClick={() => del(c)}>Delete</button>
                   </td>
                 </tr>

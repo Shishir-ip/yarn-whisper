@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { dbList } from '@/lib/supabase';
+import { isScheduledLive } from '@/lib/utils';
 import Reveal from '@/components/Reveal';
 import Empty from '@/components/Empty';
 import { CrochetFlower } from '@/components/YarnDecor';
@@ -9,7 +10,7 @@ export const metadata = { title: 'Campaigns', description: 'Limited crochet coll
 export const revalidate = 60;
 
 export default async function Campaigns() {
-  const campaigns = await dbList('campaigns', { filter: { active: true } });
+  const campaigns = (await dbList('campaigns', { filter: { active: true } })).filter(c => isScheduledLive(c));
   return (
     <div className="page-enter section" style={{ overflow: 'hidden' }}>
       <CrochetFlower className="float-a" size={72} style={{ top: 30, right: '3%' }} />

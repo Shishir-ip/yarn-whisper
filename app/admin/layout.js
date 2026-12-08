@@ -8,6 +8,7 @@ import { Icon } from '@/components/Icons';
 const NAV = [
   ['/admin', 'chart', 'Dashboard'],
   ['/admin/orders', 'basket', 'Orders'],
+  ['/admin/custom-requests', 'needle', 'Custom Requests'],
   ['/admin/products', 'yarn', 'Products'],
   ['/admin/banners', 'image', 'Banners'],
   ['/admin/campaigns', 'bow', 'Campaigns'],
