@@ -11,11 +11,30 @@ export default function HeroCarousel({ banners, heroTitle, heroSubtitle }) {
   }];
   const [i, setI] = useState(0);
   const touchX = useRef(null);
+  const sectionRef = useRef(null);
   useEffect(() => {
     if (slides.length < 2) return;
     const t = setInterval(() => setI(x => (x + 1) % slides.length), 5500);
     return () => clearInterval(t);
   }, [slides.length]);
+  // gentle scroll parallax on the banner image (reduced-motion safe)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const el = sectionRef.current;
+    if (!el) return;
+    let raf = 0;
+    const f = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const prog = Math.min(1, Math.max(0, -r.top / (r.height || 1)));
+      el.style.setProperty('--hero-shift', (prog * 16).toFixed(1) + 'px');
+      el.style.setProperty('--hero-scale', (1 + prog * 0.05).toFixed(3));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(f); };
+    f();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, []);
   const swipe = (e) => {
     if (touchX.current == null || slides.length < 2) return;
     const dx = e.changedTouches[0].clientX - touchX.current;
@@ -23,7 +42,7 @@ export default function HeroCarousel({ banners, heroTitle, heroSubtitle }) {
     touchX.current = null;
   };
   return (
-    <section className="hero">
+    <section className="hero" ref={sectionRef}>
       <div className="hero-carousel" onTouchStart={e => { touchX.current = e.touches[0].clientX; }} onTouchEnd={swipe}>
         {slides.map((b, idx) => (
           <div key={b.id} className={'hero-slide' + (idx === i ? ' on' : '')}>
@@ -47,7 +66,6 @@ export default function HeroCarousel({ banners, heroTitle, heroSubtitle }) {
             ))}
           </div>
         )}
-        <div className="hero-fade-bottom" />
       </div>
     </section>
   );

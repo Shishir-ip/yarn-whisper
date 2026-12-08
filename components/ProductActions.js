@@ -38,10 +38,14 @@ export default function ProductActions({ product, whatsapp }) {
   const variants = product.variants || [];
   const [sel, setSel] = useState(() => Object.fromEntries(variants.map(v => [v.name, v.options?.[0] || ''])));
   const [qty, setQty] = useState(1);
+  const [added, setAdded] = useState(false);
   const price = effectivePrice(product);
   const out = product.stock !== null && product.stock !== undefined && Number(product.stock) <= 0;
 
-  const add = (e) => { flyToCart(e.currentTarget, product.images?.[0]); addItem(product, sel, qty); };
+  const add = (e) => {
+    flyToCart(e.currentTarget, product.images?.[0]); addItem(product, sel, qty);
+    setAdded(true); setTimeout(() => setAdded(false), 1200);
+  };
   const buy = (e) => { flyToCart(e.currentTarget, product.images?.[0]); addItem(product, sel, qty, true); router.push('/checkout'); };
 
   return (
@@ -85,7 +89,9 @@ export default function ProductActions({ product, whatsapp }) {
         <div className="save-pill" style={{ background: '#f5dcd8', color: '#93392c' }}>Currently out of stock — message us on Facebook to pre-order</div>
       ) : (
         <div className="pd-actions">
-          <button className="btn btn-outline" onClick={add}>Add to cart</button>
+          <button className={'btn btn-outline' + (added ? ' added' : '')} onClick={add}>
+            {added ? <span className="btn-added-label"><Icon name="check" size={15} /> Added</span> : 'Add to cart'}
+          </button>
           <button className="btn" onClick={buy}>Buy now</button>
         </div>
       )}

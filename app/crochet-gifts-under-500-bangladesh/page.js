@@ -53,13 +53,13 @@ export default async function GiftGuide() {
   ];
 
   return (
-    <div className="page-enter section" style={{ overflow: 'hidden' }}>
+    <div className="page-enter section guide-page" style={{ overflow: 'hidden' }}>
       {jsonLd.map((ld, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />)}
       <YarnBall className="float-a" size={72} style={{ top: 20, right: '3%' }} />
       <CrochetFlower className="float-b" size={54} style={{ top: 240, left: '2%' }} />
       <div className="container prose" style={{ maxWidth: 860 }}>
         <p className="crumbs"><Link href="/">Home</Link> · <span>Gift Guide</span></p>
-        <div className="section-head" style={{ textAlign: 'left' }}>
+        <div className="section-head guide-head" style={{ textAlign: 'left' }}>
           <span className="script">small gifts, big smiles</span>
           <h1 style={{ fontSize: 'clamp(1.7rem, 4vw, 2.4rem)' }}>Handmade Crochet Gifts in Bangladesh — Under ৳500</h1>
           <p>{gifts.length} genuinely handmade gift ideas with real prices, from {tk(lo)}</p>

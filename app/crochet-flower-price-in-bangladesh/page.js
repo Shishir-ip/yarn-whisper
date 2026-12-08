@@ -59,13 +59,13 @@ export default async function FlowerPriceGuide() {
   ];
 
   return (
-    <div className="page-enter section" style={{ overflow: 'hidden' }}>
+    <div className="page-enter section guide-page" style={{ overflow: 'hidden' }}>
       {jsonLd.map((ld, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />)}
       <CrochetFlower className="float-a" size={64} style={{ top: 20, right: '3%' }} />
       <YarnBall className="float-b" size={70} style={{ top: 260, left: '2%' }} />
       <div className="container prose" style={{ maxWidth: 860 }}>
         <p className="crumbs"><Link href="/">Home</Link> · <Link href="/crochet-price-in-bangladesh">Price Guide</Link> · <span>Flower Prices</span></p>
-        <div className="section-head" style={{ textAlign: 'left' }}>
+        <div className="section-head guide-head" style={{ textAlign: 'left' }}>
           <span className="script">flowers that never wilt</span>
           <h1 style={{ fontSize: 'clamp(1.7rem, 4vw, 2.4rem)' }}>Crochet Flower Price in Bangladesh</h1>
           <p>Roses, lilies, hair flowers, gajra &amp; bouquets — live prices from our handmade collection</p>

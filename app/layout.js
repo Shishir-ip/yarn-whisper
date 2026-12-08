@@ -4,7 +4,7 @@ import './globals.css';
 import { CartProvider } from '@/components/CartContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { ScrollProgress, BackToTop, TileTilt } from '@/components/Effects';
+import { ScrollProgress, BackToTop, TileTilt, MagneticButtons, RouteFade } from '@/components/Effects';
 import { getSettings } from '@/lib/supabase';
 import { SITE_URL } from '@/lib/utils';
 import { ORG_LD, WEBSITE_LD } from '@/lib/seo';
@@ -45,6 +45,8 @@ export default async function RootLayout({ children }) {
             telegram={s.telegram_url} otherLabel={s.other_label} otherUrl={s.other_url} />
           <BackToTop />
           <TileTilt />
+          <MagneticButtons />
+          <RouteFade />
         </CartProvider>
         <Analytics />
       </body>

@@ -69,13 +69,13 @@ export default async function PriceGuide() {
   ];
 
   return (
-    <div className="page-enter section" style={{ overflow: 'hidden' }}>
+    <div className="page-enter section guide-page" style={{ overflow: 'hidden' }}>
       {jsonLd.map((ld, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />)}
       <YarnBall className="float-a" size={76} style={{ top: 20, right: '3%' }} />
       <CrochetFlower className="float-b" size={54} style={{ top: 200, left: '2%' }} />
       <div className="container prose" style={{ maxWidth: 860 }}>
         <p className="crumbs"><Link href="/">Home</Link> · <span>Crochet Price Guide</span></p>
-        <div className="section-head" style={{ textAlign: 'left' }}>
+        <div className="section-head guide-head" style={{ textAlign: 'left' }}>
           <span className="script">real prices, no surprises</span>
           <h1 style={{ fontSize: 'clamp(1.7rem, 4vw, 2.4rem)' }}>Crochet Products Price in Bangladesh</h1>
           <p>A live price guide to handmade crochet — updated from our current collection</p>
