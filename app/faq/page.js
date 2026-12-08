@@ -1,5 +1,6 @@
 import Reveal from '@/components/Reveal';
 import { YarnBall } from '@/components/YarnDecor';
+import { faqLd } from '@/lib/seo';
 
 export const metadata = { title: 'FAQ & Policies', description: 'Ordering, payment, delivery, custom requests and care — everything about buying handmade crochet from Yarn Whisper.' };
 export const revalidate = 300;
@@ -19,6 +20,7 @@ const FAQS = [
 export default function FAQ() {
   return (
     <div className="page-enter section" style={{ overflow: 'hidden' }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd(FAQS)) }} />
       <YarnBall className="float-b" size={70} style={{ top: 40, right: '3%' }} />
       <div className="container prose">
         <div className="section-head">

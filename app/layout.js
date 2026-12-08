@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import { ScrollProgress, BackToTop } from '@/components/Effects';
 import { getSettings } from '@/lib/supabase';
 import { SITE_URL } from '@/lib/utils';
+import { ORG_LD, WEBSITE_LD } from '@/lib/seo';
 
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair', display: 'swap' });
 const parisienne = Parisienne({ subsets: ['latin'], weight: '400', variable: '--font-parisienne', display: 'swap' });
@@ -13,18 +14,18 @@ const nunito = Nunito_Sans({ subsets: ['latin'], variable: '--font-nunito', disp
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'Yarn Whisper — Bespoke Crochet Artistry', template: '%s · Yarn Whisper' },
-  description: 'Handmade crochet flowers, clips, keychains and keepsakes. Bespoke crochet artistry, crafted with love in Bangladesh. Delivery nationwide.',
-  keywords: ['crochet', 'handmade', 'Bangladesh', 'crochet flowers', 'amigurumi', 'keychains', 'hair clips', 'Yarn Whisper'],
+  title: { default: 'Yarn Whisper — Handmade Crochet in Bangladesh', template: '%s · Yarn Whisper' },
+  description: 'Handmade crochet flowers, clips, keychains and keepsakes — crafted with love in Bangladesh. Real prices in ৳, delivery nationwide, custom orders welcome.',
+  keywords: ['crochet', 'handmade', 'Bangladesh', 'crochet flowers', 'crochet price in bangladesh', 'amigurumi', 'keychains', 'hair clips', 'Yarn Whisper'],
   icons: { icon: '/logo.jpg' },
   openGraph: {
     type: 'website',
     siteName: 'Yarn Whisper',
-    title: 'Yarn Whisper — Bespoke Crochet Artistry',
+    title: 'Yarn Whisper — Handmade Crochet in Bangladesh',
     description: 'Handmade crochet flowers, clips, keychains and keepsakes — crafted with love in Bangladesh.',
     images: [{ url: '/cover.jpg', width: 1696, height: 624, alt: 'Yarn Whisper — handmade crochet' }],
   },
-  twitter: { card: 'summary_large_image', title: 'Yarn Whisper — Bespoke Crochet Artistry', images: ['/cover.jpg'] },
+  twitter: { card: 'summary_large_image', title: 'Yarn Whisper — Handmade Crochet in Bangladesh', images: ['/cover.jpg'] },
   robots: { index: true, follow: true },
 };
 
@@ -33,6 +34,8 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en" className={`${playfair.variable} ${parisienne.variable} ${nunito.variable}`}>
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_LD) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_LD) }} />
         <CartProvider>
           <ScrollProgress />
           <Header announcement={s.announcement || ''} />

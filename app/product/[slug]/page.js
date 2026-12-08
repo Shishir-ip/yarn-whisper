@@ -8,6 +8,7 @@ import Reveal from '@/components/Reveal';
 import { YarnBall } from '@/components/YarnDecor';
 import { Icon } from '@/components/Icons';
 import { effectivePrice, tk, SITE_URL } from '@/lib/utils';
+import { categorySlug, breadcrumbLd } from '@/lib/seo';
 import { WishButton } from '@/components/Wishlist';
 import { TrackView } from '@/components/RecentlyViewed';
 
@@ -24,13 +25,16 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = await getProduct(slug);
   if (!p) return {};
-  const desc = (p.description || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+  const price = effectivePrice(p);
+  const cat = (p.category || 'handmade crochet').toLowerCase();
+  const description = `${p.name}: handmade crochet ${cat} for ${tk(price)}. Order online from Yarn Whisper — delivery all over Bangladesh, custom colours available.`.slice(0, 160);
   return {
-    title: p.name,
-    description: desc || `${p.name} — handmade crochet by Yarn Whisper. ${tk(effectivePrice(p))}, delivery all over Bangladesh.`,
+    title: { absolute: `${p.name} — ${tk(price)} | Crochet in Bangladesh` },
+    description,
+    alternates: { canonical: `/product/${slug}` },
     openGraph: {
-      title: `${p.name} · Yarn Whisper`,
-      description: desc,
+      title: `${p.name} — ${tk(price)} | Yarn Whisper`,
+      description,
       images: [p.images?.[0] || '/cover.jpg'],
       type: 'website',
     },
@@ -62,30 +66,43 @@ export default async function ProductPage({ params }) {
     ['Availability', product.stock === null || product.stock === undefined ? 'Made to order' : Number(product.stock) > 0 ? `${product.stock} ready to ship` : 'Pre-order via Facebook'],
   ].filter(([, v]) => v);
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    description: (product.description || '').slice(0, 500),
-    image: (product.images?.length ? product.images : ['/cover.jpg']).map(i => i.startsWith('/') ? SITE_URL + i : i),
-    brand: { '@type': 'Brand', name: 'Yarn Whisper' },
-    offers: {
-      '@type': 'Offer',
-      url: `${SITE_URL}/product/${product.slug}`,
-      priceCurrency: 'BDT',
-      price,
-      availability: product.stock !== null && Number(product.stock) <= 0 ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: product.name,
+      description: (product.description || '').slice(0, 500),
+      image: (product.images?.length ? product.images : ['/cover.jpg']).map(i => i.startsWith('/') ? SITE_URL + i : i),
+      brand: { '@type': 'Brand', name: 'Yarn Whisper' },
+      category: product.category || undefined,
+      offers: {
+        '@type': 'Offer',
+        url: `${SITE_URL}/product/${product.slug}`,
+        priceCurrency: 'BDT',
+        price,
+        itemCondition: 'https://schema.org/NewCondition',
+        availability: product.stock !== null && Number(product.stock) <= 0 ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
+        areaServed: 'BD',
+      },
     },
-  };
+    breadcrumbLd([
+      ['Home', '/'],
+      ['Shop', '/shop'],
+      ...(product.category ? [[product.category, '/category/' + categorySlug(product.category)]] : []),
+      [product.name, `/product/${product.slug}`],
+    ]),
+  ];
 
   return (
     <div className="page-enter section" style={{ overflow: 'hidden' }}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {jsonLd.map((ld, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />)}
       <TrackView slug={product.slug} />
       <YarnBall className="float-b" size={70} style={{ top: 40, right: '2%' }} />
       <div className="container">
-        <p style={{ fontSize: '.88rem', color: '#97765c', marginBottom: 22 }}>
-          <Link href="/">Home</Link> · <Link href="/shop">Shop</Link> · <span style={{ color: 'var(--brown)' }}>{product.name}</span>
+        <p className="crumbs">
+          <Link href="/">Home</Link> · <Link href="/shop">Shop</Link>
+          {product.category && <> · <Link href={'/category/' + categorySlug(product.category)}>{product.category}</Link></>}
+          {' '}· <span>{product.name}</span>
         </p>
         <div className="pd">
           <Gallery images={product.images} name={product.name} />

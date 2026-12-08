@@ -10,8 +10,15 @@ import RecentlyViewed from '@/components/RecentlyViewed';
 import { Icon } from '@/components/Icons';
 import { YarnBall, CrochetFlower, ThreadLine } from '@/components/YarnDecor';
 import Img from '@/components/Img';
+import { categorySlug } from '@/lib/seo';
 
 export const revalidate = 60;
+
+export const metadata = {
+  title: { absolute: 'Yarn Whisper — Handmade Crochet Shop in Bangladesh | Flowers, Clips, Keychains' },
+  description: 'Buy handmade crochet online in Bangladesh — flowers, hair clips, keychains, bag charms & gajra from ৳120. Real prices, nationwide delivery, custom orders welcome.',
+  alternates: { canonical: '/' },
+};
 
 const CATS = [
   ['Flowers', 'flower'],
@@ -52,7 +59,7 @@ export default async function Home() {
             {ordered.map(name => {
               const meta = CATS.find(([n]) => n === name);
               return (
-                <Link key={name} href={'/shop?category=' + encodeURIComponent(name)} className="cat-chip">
+                <Link key={name} href={'/category/' + categorySlug(name)} className="cat-chip">
                   <Icon name={meta?.[1] || 'yarn'} size={16} />
                   {name}
                 </Link>
@@ -93,7 +100,7 @@ export default async function Home() {
             <div className="container">
               <Reveal className="cat-head">
                 <h2><Icon name={meta?.[1] || 'yarn'} size={20} /> {name}</h2>
-                <Link className="see-all" href={'/shop?category=' + encodeURIComponent(name)}>
+                <Link className="see-all" href={'/category/' + categorySlug(name)}>
                   See all{list.length > 4 ? ` (${list.length})` : ''} <Icon name="arrowRight" size={15} />
                 </Link>
               </Reveal>
@@ -128,6 +135,7 @@ export default async function Home() {
             <div className="home-note-links">
               <Link href="/about" className="see-all">Read our story <Icon name="arrowRight" size={15} /></Link>
               <Link href="/custom-order" className="see-all">Request a custom piece <Icon name="needle" size={15} /></Link>
+              <Link href="/crochet-price-in-bangladesh" className="see-all">Crochet price guide <Icon name="arrowRight" size={15} /></Link>
             </div>
           </Reveal>
         </div>

@@ -26,6 +26,8 @@ export default function Footer({ facebook, instagram, whatsapp, email, telegram,
         <div>
           <h4>Explore</h4>
           <Link href="/shop">Shop All</Link>
+          <Link href="/crochet-price-in-bangladesh">Crochet Price Guide</Link>
+          <Link href="/crochet-flower-price-in-bangladesh">Flower Price Guide</Link>
           <Link href="/campaigns">Campaigns</Link>
           <Link href="/custom-order">Request a Custom Piece</Link>
           <Link href="/wishlist">Wishlist</Link>

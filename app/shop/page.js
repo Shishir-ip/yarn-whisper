@@ -6,8 +6,25 @@ import Reveal from '@/components/Reveal';
 import Empty from '@/components/Empty';
 import { YarnBall, CrochetFlower } from '@/components/YarnDecor';
 import { effectivePrice } from '@/lib/utils';
+import { categorySeo, categorySlug } from '@/lib/seo';
 
-export const metadata = { title: 'Shop' };
+export async function generateMetadata({ searchParams }) {
+  const sp = await searchParams;
+  const cat = sp.category || '';
+  if (cat) {
+    const seo = categorySeo(cat);
+    return {
+      title: `${seo.label} — Handmade Crochet`,
+      description: `Shop handmade ${seo.label.toLowerCase()} online in Bangladesh. Real prices in ৳, nationwide delivery, custom colours available.`,
+      alternates: { canonical: '/category/' + categorySlug(cat) },
+    };
+  }
+  return {
+    title: 'Shop Handmade Crochet Online — Bangladesh',
+    description: 'Browse all handmade crochet creations — flowers, hair clips, keychains, bag charms, gajra and more. Prices in ৳, delivery all over Bangladesh.',
+    alternates: { canonical: '/shop' },
+  };
+}
 
 export default async function Shop({ searchParams }) {
   const sp = await searchParams;

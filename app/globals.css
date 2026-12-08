@@ -1028,3 +1028,22 @@ table.adm img.thumb { width: 46px; height: 46px; border-radius: 10px; object-fit
   .testi-card { padding: 18px 16px 14px; }
   .home-note-links { gap: 14px; }
 }
+
+/* SEO guide / category landing pages */
+.crumbs { font-size: .88rem; color: #97765c; margin-bottom: 22px; }
+.crumbs span { color: var(--brown); }
+.price-table { width: 100%; border-collapse: collapse; margin: 16px 0 8px; font-size: .95rem; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.price-table th { text-align: left; padding: 12px 16px; background: var(--cream-2, #f3e9dd); color: var(--brown-deep); font-weight: 700; border-bottom: 1px solid var(--line); }
+.price-table td { padding: 11px 16px; color: var(--brown); border-top: 1px dashed var(--line); }
+.price-table tr:first-child td { border-top: none; }
+.price-table td a { color: var(--terra); font-weight: 600; }
+.price-table td a:hover { text-decoration: underline; }
+.bn-block { background: var(--paper); border: 1px solid var(--line); border-left: 3px solid var(--terra); border-radius: 12px; padding: 16px 20px; margin: 12px 0; }
+.bn-block p { margin-bottom: 10px; line-height: 1.8; }
+.bn-block p:last-child { margin-bottom: 0; }
+.guide-links { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 28px; padding-top: 20px; border-top: 1px dashed var(--line); }
+@media (max-width: 720px) {
+  .price-table { font-size: .86rem; }
+  .price-table th, .price-table td { padding: 9px 10px; }
+  .guide-links { gap: 12px; }
+}
