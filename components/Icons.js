@@ -32,6 +32,9 @@ const PATHS = {
   external: <><path d="M9 5H5v14h14v-4" /><path d="M14 5h5v5M19 5l-9 9" /></>,
   mail: <><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m4.5 7 7.5 6 7.5-6" /></>,
   download: <><path d="M12 4v11m-5-4 5 5 5-5" /><path d="M4.5 19.5h15" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+  edit: <><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></>,
+  trash: <><path d="M4.5 6.5h15" /><path d="M8 6.5V4.5h8v2" /><path d="M6.5 6.5 7.5 20h9l1-13.5" /><path d="M10 10.5v6M14 10.5v6" /></>,
 };
 
 export function Icon({ name, size = 18, strokeWidth = 1.5, className = '', style }) {

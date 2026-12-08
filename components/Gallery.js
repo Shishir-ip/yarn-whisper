@@ -1,5 +1,6 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import Img from './Img';
 import { Icon } from './Icons';
 
@@ -8,6 +9,7 @@ export default function Gallery({ images, name }) {
   const [i, setI] = useState(0);
   const [box, setBox] = useState(false);
   const [zoom, setZoom] = useState(false);
+  const touchX = useRef(null);
 
   useEffect(() => {
     if (!box) return;
@@ -23,6 +25,14 @@ export default function Gallery({ images, name }) {
 
   const open = () => { setBox(true); setZoom(false); };
   const step = (d) => { setI(x => (x + d + imgs.length) % imgs.length); setZoom(false); };
+
+  const onTouchStart = (e) => { touchX.current = e.touches[0].clientX; };
+  const onTouchEnd = (e) => {
+    if (zoom || touchX.current == null || imgs.length < 2) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    if (Math.abs(dx) > 48) step(dx < 0 ? 1 : -1);
+    touchX.current = null;
+  };
 
   return (
     <div className="pd-gallery">
@@ -40,25 +50,33 @@ export default function Gallery({ images, name }) {
           ))}
         </div>
       )}
-      {box && (
-        <div className="lightbox" onClick={() => setBox(false)}>
+      {box && createPortal(
+        <div className={'lightbox' + (zoom ? ' zoom-mode' : '')} onClick={() => setBox(false)}
+          onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           <button className="lb-close" aria-label="Close" onClick={() => setBox(false)}><Icon name="close" size={22} /></button>
-          {imgs.length > 1 && (
+          {imgs.length > 1 && !zoom && (
             <button className="lb-nav prev" aria-label="Previous photo" onClick={e => { e.stopPropagation(); step(-1); }}>
               <Icon name="arrowRight" size={20} style={{ transform: 'rotate(180deg)' }} />
             </button>
           )}
-          <img
-            src={imgs[i]} alt={name}
-            className={zoom ? 'zoomed' : ''}
-            onClick={e => { e.stopPropagation(); setZoom(z => !z); }}
-          />
-          {imgs.length > 1 && (
+          <div className="lb-stage" onClick={e => e.stopPropagation()}>
+            <img
+              src={imgs[i]} alt={name}
+              className={zoom ? 'zoomed' : ''}
+              draggable={false}
+              onClick={() => setZoom(z => !z)}
+            />
+          </div>
+          {imgs.length > 1 && !zoom && (
             <button className="lb-nav next" aria-label="Next photo" onClick={e => { e.stopPropagation(); step(1); }}>
               <Icon name="arrowRight" size={20} />
             </button>
           )}
-        </div>
+          <span className="lb-count">
+            {imgs.length > 1 ? `${i + 1} / ${imgs.length} · ` : ''}{zoom ? 'Tap to fit · drag to pan' : 'Tap photo to zoom'}
+          </span>
+        </div>,
+        document.body
       )}
     </div>
   );
