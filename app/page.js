@@ -34,7 +34,8 @@ export default async function Home() {
     byCat.get(c).push(p);
   }
   const known = CATS.map(([n]) => n);
-  const ordered = [...known.filter(n => byCat.has(n)), ...[...byCat.keys()].filter(n => !known.includes(n))];
+  const ordered = [...known.filter(n => byCat.has(n)), ...[...byCat.keys()].filter(n => !known.includes(n))]
+    .sort((a, b) => byCat.get(b).length - byCat.get(a).length);
 
   return (
     <div className="page-enter">
