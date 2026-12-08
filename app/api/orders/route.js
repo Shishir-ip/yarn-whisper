@@ -3,8 +3,10 @@ import { sb } from '@/lib/supabase';
 import { effectivePrice, orderNumber } from '@/lib/utils';
 import { notifyNewOrder } from '@/lib/telegram';
 import { validateCoupon } from '@/lib/coupons';
+import { rateLimit, tooMany } from '@/lib/ratelimit';
 
 export async function POST(req) {
+  if (!rateLimit(req, 'orders', 5, 10 * 60 * 1000)) return tooMany('Too many orders from this connection — please wait a few minutes.');
   const s = sb();
   if (!s) return NextResponse.json({ error: 'The shop is being set up — please try again shortly.' }, { status: 503 });
 

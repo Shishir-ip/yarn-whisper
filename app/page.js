@@ -136,6 +136,7 @@ export default async function Home() {
               <Link href="/about" className="see-all">Read our story <Icon name="arrowRight" size={15} /></Link>
               <Link href="/custom-order" className="see-all">Request a custom piece <Icon name="needle" size={15} /></Link>
               <Link href="/crochet-price-in-bangladesh" className="see-all">Crochet price guide <Icon name="arrowRight" size={15} /></Link>
+              <Link href="/crochet-gifts-under-500-bangladesh" className="see-all">Gifts under ৳500 <Icon name="arrowRight" size={15} /></Link>
             </div>
           </Reveal>
         </div>

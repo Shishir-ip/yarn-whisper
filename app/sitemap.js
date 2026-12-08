@@ -15,7 +15,7 @@ export default async function sitemap() {
   const staticPages = ['', '/shop', '/campaigns', '/about', '/contact', '/faq', '/track', '/custom-order'].map(p => ({
     url: SITE_URL + p, changeFrequency: 'weekly', priority: p === '' ? 1 : 0.7,
   }));
-  const guides = ['/crochet-price-in-bangladesh', '/crochet-flower-price-in-bangladesh'].map(p => ({
+  const guides = ['/crochet-price-in-bangladesh', '/crochet-flower-price-in-bangladesh', '/crochet-gifts-under-500-bangladesh'].map(p => ({
     url: SITE_URL + p, changeFrequency: 'weekly', priority: 0.9,
   }));
   return [

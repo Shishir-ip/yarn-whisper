@@ -1,6 +1,7 @@
 'use client';
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { effectivePrice } from '@/lib/utils';
+import CartNudge from './CartNudge';
 
 const CartCtx = createContext(null);
 const KEY = 'yw_cart_v1';
@@ -53,6 +54,7 @@ export function CartProvider({ children }) {
   return (
     <CartCtx.Provider value={{ items, addItem, removeItem, setQty, clear, count, subtotal, total, savings, toast, loaded }}>
       {children}
+      <CartNudge />
       <div className="toast-wrap">
         {toasts.map(t => <div key={t.id} className="toast">{t.msg}</div>)}
       </div>

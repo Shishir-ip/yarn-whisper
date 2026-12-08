@@ -28,6 +28,7 @@ export default function Footer({ facebook, instagram, whatsapp, email, telegram,
           <Link href="/shop">Shop All</Link>
           <Link href="/crochet-price-in-bangladesh">Crochet Price Guide</Link>
           <Link href="/crochet-flower-price-in-bangladesh">Flower Price Guide</Link>
+          <Link href="/crochet-gifts-under-500-bangladesh">Gifts Under ৳500</Link>
           <Link href="/campaigns">Campaigns</Link>
           <Link href="/custom-order">Request a Custom Piece</Link>
           <Link href="/wishlist">Wishlist</Link>

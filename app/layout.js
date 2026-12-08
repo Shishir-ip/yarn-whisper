@@ -1,4 +1,5 @@
 import { Playfair_Display, Parisienne, Nunito_Sans } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/react';
 import './globals.css';
 import { CartProvider } from '@/components/CartContext';
 import Header from '@/components/Header';
@@ -44,6 +45,7 @@ export default async function RootLayout({ children }) {
             telegram={s.telegram_url} otherLabel={s.other_label} otherUrl={s.other_url} />
           <BackToTop />
         </CartProvider>
+        <Analytics />
       </body>
     </html>
   );

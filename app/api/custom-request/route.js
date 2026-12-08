@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { sb } from '@/lib/supabase';
 import { sendTelegram } from '@/lib/telegram';
+import { rateLimit, tooMany } from '@/lib/ratelimit';
 
 export async function POST(req) {
+  if (!rateLimit(req, 'custom', 3, 10 * 60 * 1000)) return tooMany();
   const s = sb();
   if (!s) return NextResponse.json({ error: 'The shop is being set up — please try again shortly.' }, { status: 503 });
 
