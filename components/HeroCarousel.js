@@ -10,6 +10,9 @@ export default function HeroCarousel({ banners, heroTitle, heroSubtitle }) {
     subtitle: heroSubtitle || 'Handmade flowers, clips, keychains and keepsakes — crocheted stitch by stitch, just for you.',
   }];
   const [i, setI] = useState(0);
+  // natural width/height per slide, so the phone hero box matches the photo
+  // exactly (full-bleed, never letterboxed or cropped)
+  const [ratios, setRatios] = useState({});
   const touchX = useRef(null);
   const sectionRef = useRef(null);
   useEffect(() => {
@@ -54,8 +57,15 @@ export default function HeroCarousel({ banners, heroTitle, heroSubtitle }) {
                 <Link href="/campaigns" className="btn btn-outline">Campaigns</Link>
               </div>
             </div>
-            <div className="hero-media">
-              <Img src={b.image_url} alt={b.title || 'Yarn Whisper'} width={1696} height={624} sizes="(max-width: 720px) 100vw, 56vw" priority={idx === 0} />
+            <div className="hero-media" style={ratios[b.id] ? { '--nat-ratio': ratios[b.id] } : undefined}>
+              <Img
+                src={b.image_url} alt={b.title || 'Yarn Whisper'} width={1600} height={900}
+                sizes="(max-width: 720px) 100vw, 56vw" priority={idx === 0}
+                onLoad={e => {
+                  const t = e.target;
+                  if (t.naturalWidth) setRatios(r => ({ ...r, [b.id]: t.naturalWidth + ' / ' + t.naturalHeight }));
+                }}
+              />
             </div>
           </div>
         ))}
