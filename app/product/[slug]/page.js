@@ -11,6 +11,7 @@ import { effectivePrice, tk, SITE_URL } from '@/lib/utils';
 import { categorySlug, breadcrumbLd } from '@/lib/seo';
 import { WishButton } from '@/components/Wishlist';
 import { TrackView } from '@/components/RecentlyViewed';
+import StickyBuyBar from '@/components/StickyBuyBar';
 
 export const revalidate = 60;
 
@@ -121,7 +122,9 @@ export default async function ProductPage({ params }) {
               {lowStock && <span className="save-pill stock-pill">Only {product.stock} left</span>}
             </div>
             <p className="pd-desc">{product.description || 'A lovingly handmade crochet piece, crafted stitch by stitch.'}</p>
-            <ProductActions product={product} whatsapp={settings.whatsapp} />
+            <div id="pd-actions">
+              <ProductActions product={product} whatsapp={settings.whatsapp} />
+            </div>
             <div className="pd-meta">
               <span><Icon name="yarn" size={15} /> 100% handmade — slight variations make your piece unique</span>
               <span><Icon name="truck" size={15} /> Delivery all over Bangladesh</span>
@@ -159,6 +162,7 @@ export default async function ProductPage({ params }) {
           </div>
         )}
       </div>
+      <StickyBuyBar product={product} />
     </div>
   );
 }

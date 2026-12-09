@@ -5,7 +5,7 @@ import Img from './Img';
 
 export default function HeroCarousel({ banners, heroTitle, heroSubtitle }) {
   const slides = banners.length ? banners : [{
-    id: 'default', image_url: '/cover.jpg', link: '/shop',
+    id: 'default', image_url: '/hero-lifestyle.jpg', link: '/shop',
     title: heroTitle || 'Bespoke Crochet Artistry',
     subtitle: heroSubtitle || 'Handmade flowers, clips, keychains and keepsakes — crocheted stitch by stitch, just for you.',
   }];
@@ -66,6 +66,18 @@ export default function HeroCarousel({ banners, heroTitle, heroSubtitle }) {
             ))}
           </div>
         )}
+      </div>
+      <div className="hero-petals" aria-hidden="true">
+        {[
+          { left: '8%', delay: '0s', dur: '11s', size: 12, tone: 'rose' },
+          { left: '26%', delay: '3.2s', dur: '13s', size: 9, tone: 'cream' },
+          { left: '55%', delay: '1.6s', dur: '12s', size: 11, tone: 'rose' },
+          { left: '74%', delay: '5s', dur: '14s', size: 8, tone: 'tan' },
+          { left: '90%', delay: '2.4s', dur: '10.5s', size: 10, tone: 'cream' },
+        ].map((p, idx) => (
+          <span key={idx} className={'petal ' + p.tone}
+            style={{ left: p.left, width: p.size, height: p.size * 1.25, animationDelay: p.delay, animationDuration: p.dur }} />
+        ))}
       </div>
     </section>
   );

@@ -39,6 +39,7 @@ const PATHS = {
   send: <><path d="M20.5 3.5 3.5 10.5l6 2.5 2.5 6 8.5-15.5Z" /><path d="M9.5 13 20.5 3.5" /></>,
   globe: <><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c-5.5 5-5.5 12 0 17 5.5-5 5.5-12 0-17Z" /></>,
   clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></>,
+  eye: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" /></>,
 };
 
 export function Icon({ name, size = 18, strokeWidth = 1.5, className = '', style }) {
