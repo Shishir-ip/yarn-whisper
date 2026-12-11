@@ -11,20 +11,17 @@ if (existsSync('.env.local')) {
 }
 
 const ROOT = 'C:/Users/SHISHIR/Downloads/Yarn Whisper';
-const UP = 'C:/Users/SHISHIR/.qwenwork/workspace/mx7nn2i472fh19zh/uploads';
 
-// [source, output, themed?]
+// Verified true-red themed versions (v2). Never tint — it destroys the red.
 const jobs = [
-  [`${ROOT}/rose-gajra-5-flatlay.png`, 'rose-gajra-1.jpg', true],
-  [`${UP}/engine-image-84aa1c43e192079dda243f2f2da374212daedce5ba3b49758f1258c8232df9c2.jpg`, 'rose-gajra-2.jpg', false],
-  [`${ROOT}/rose-gajra-closeup.png`, 'rose-gajra-3.jpg', true],
-  [`${UP}/engine-image-d4da5dd44a0ff2d45373ac7da71b65a1d91b9ee2f630a313b6aed1af25757168.jpg`, 'rose-gajra-4.jpg', false],
+  [`${ROOT}/rose-gajra-flatlay-v2.png`, 'rose-gajra-1.jpg'],
+  [`${ROOT}/rose-gajra-flatlay6-v2.png`, 'rose-gajra-2.jpg'],
+  [`${ROOT}/rose-gajra-closeup-v2.png`, 'rose-gajra-3.jpg'],
+  [`${ROOT}/rose-gajra-cord-v2.png`, 'rose-gajra-4.jpg'],
 ];
 
-for (const [src, out, themed] of jobs) {
-  let pipe = sharp(src).resize({ width: 1200, withoutEnlargement: true });
-  if (!themed) pipe = pipe.modulate({ brightness: 1.04, saturation: 1.12 }).tint({ r: 250, g: 240, b: 226 });
-  await pipe.jpeg({ quality: 82 }).toFile(`public/products/${out}`);
+for (const [src, out] of jobs) {
+  await sharp(src).resize({ width: 1200, withoutEnlargement: true }).jpeg({ quality: 82 }).toFile(`public/products/${out}`);
   console.log('processed', out);
 }
 
