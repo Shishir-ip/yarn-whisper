@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from './CartContext';
-import { effectivePrice, tk, SITE_URL } from '@/lib/utils';
+import { selectionPrice, tk, SITE_URL } from '@/lib/utils';
 import { Icon } from './Icons';
 import { flyToCart } from './FlyToCart';
 
@@ -39,7 +39,7 @@ export default function ProductActions({ product, whatsapp }) {
   const [sel, setSel] = useState(() => Object.fromEntries(variants.map(v => [v.name, v.options?.[0] || ''])));
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
-  const price = effectivePrice(product);
+  const price = selectionPrice(product, sel);
   const out = product.stock !== null && product.stock !== undefined && Number(product.stock) <= 0;
 
   const add = (e) => {
@@ -69,7 +69,7 @@ export default function ProductActions({ product, whatsapp }) {
                 {opts.map(o => (
                   <button key={o} className={'chip' + (sel[v.name] === o ? ' on' : '')}
                     onClick={() => setSel(s => ({ ...s, [v.name]: o }))}>
-                    {o}
+                    {o}{v.prices && Number(v.prices[o]) > 0 ? <span className="chip-price"> · {tk(v.prices[o])}</span> : null}
                   </button>
                 ))}
               </div>

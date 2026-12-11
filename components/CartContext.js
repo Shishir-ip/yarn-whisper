@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { effectivePrice } from '@/lib/utils';
+import { effectivePrice, variantPrice } from '@/lib/utils';
 import CartNudge from './CartNudge';
 
 const CartCtx = createContext(null);
@@ -33,7 +33,7 @@ export function CartProvider({ children }) {
       return [...prev, {
         key, id: product.id, slug: product.slug, name: product.name,
         image: product.images?.[0] || '/logo.jpg',
-        price: Number(product.price), discount_percent: Number(product.discount_percent) || 0,
+        price: Number(variantPrice(product, variants) ?? product.price), discount_percent: Number(product.discount_percent) || 0,
         variants, qty,
       }];
     });

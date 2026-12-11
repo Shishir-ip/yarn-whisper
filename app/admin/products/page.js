@@ -94,6 +94,15 @@ export default function AdminProducts() {
   };
 
   const setV = (i, patch) => setEditing(e => ({ ...e, variants: e.variants.map((v, k) => k === i ? { ...v, ...patch } : v) }));
+  const setVP = (i, opt, val) => setEditing(e => ({
+    ...e,
+    variants: e.variants.map((v, k) => {
+      if (k !== i) return v;
+      const prices = { ...(v.prices || {}) };
+      if (val === '') delete prices[opt]; else prices[opt] = val;
+      return { ...v, prices };
+    }),
+  }));
   const openEdit = (p) => setEditing({ ...p, stock: p.stock ?? '', variants: p.variants || [], images: p.images || [] });
 
   return (
@@ -210,10 +219,26 @@ export default function AdminProducts() {
                 <div className="field full">
                   <label>Variants (e.g. Colour, Size)</label>
                   {editing.variants.map((v, i) => (
-                    <div key={i} className="p-variant-row">
-                      <input placeholder="Colour" value={v.name} onChange={e => setV(i, { name: e.target.value })} />
-                      <input placeholder="Options, comma separated: Red, Pink, White" value={v.options.join(', ')} onChange={e => setV(i, { options: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })} />
-                      <button className="btn btn-danger btn-sm" onClick={() => setEditing({ ...editing, variants: editing.variants.filter((_, k) => k !== i) })} aria-label="Remove variant"><Icon name="close" size={14} /></button>
+                    <div key={i} className="p-variant-block">
+                      <div className="p-variant-row">
+                        <input placeholder="Colour" value={v.name} onChange={e => setV(i, { name: e.target.value })} />
+                        <input placeholder="Options, comma separated: Red, Pink, White" value={v.options.join(', ')} onChange={e => setV(i, { options: e.target.value.split(',').map(s => s.trim()).filter(Boolean) })} />
+                        <button className="btn btn-danger btn-sm" onClick={() => setEditing({ ...editing, variants: editing.variants.filter((_, k) => k !== i) })} aria-label="Remove variant"><Icon name="close" size={14} /></button>
+                      </div>
+                      {v.options.length > 0 && (
+                        <div className="p-variant-prices">
+                          <span className="hint">Option prices (৳) — optional. Empty = base price above. Shown on the product page and used at checkout.</span>
+                          <div className="p-vp-grid">
+                            {v.options.map(o => (
+                              <label key={o} className="p-vp-item">
+                                <span>{o}</span>
+                                <input type="number" min="0" inputMode="numeric" placeholder={String(editing.price || 'base')}
+                                  value={v.prices?.[o] ?? ''} onChange={e => setVP(i, o, e.target.value)} />
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))}
                   <button className="btn btn-ghost btn-sm" onClick={() => setEditing({ ...editing, variants: [...editing.variants, { name: '', options: [] }] })}>+ Add Variant</button>

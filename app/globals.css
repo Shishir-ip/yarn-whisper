@@ -1327,3 +1327,21 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .sticky-buy { transition: none; }
   .qv-card { animation: none; }
 }
+
+/* ---- Priced variants ---- */
+.chip-price { font-weight: 700; opacity: .85; }
+.p-variant-block { margin-bottom: 10px; }
+.p-variant-block .p-variant-row { margin-bottom: 6px; }
+.p-variant-prices { padding: 8px 10px; background: var(--paper); border: 1.5px dashed var(--line); border-radius: 10px; }
+.p-variant-prices .hint { display: block; margin-bottom: 6px; }
+.p-vp-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.p-vp-item { display: flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--ink-soft, #6b5138); }
+.p-vp-item span { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-vp-item input {
+  width: 90px; background: #fff; border: 1.5px solid var(--line); border-radius: 8px;
+  padding: 6px 8px; font-size: .9rem;
+}
+@media (max-width: 720px) {
+  .p-vp-item { flex: 1 1 45%; }
+  .p-vp-item input { width: 100%; min-width: 70px; }
+}

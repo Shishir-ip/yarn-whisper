@@ -22,7 +22,20 @@ function cleanProduct(b) {
     price: Math.max(0, Number(b.price) || 0),
     discount_percent: Math.min(95, Math.max(0, parseInt(b.discount_percent) || 0)),
     images: (Array.isArray(b.images) ? b.images : []).filter(x => typeof x === 'string' && x).slice(0, 10),
-    variants: (Array.isArray(b.variants) ? b.variants : []).filter(v => v && v.name && Array.isArray(v.options)).slice(0, 6),
+    variants: (Array.isArray(b.variants) ? b.variants : [])
+      .filter(v => v && v.name && Array.isArray(v.options))
+      .slice(0, 6)
+      .map(v => {
+        const options = v.options.map(o => String(o).trim()).filter(Boolean).slice(0, 20);
+        const prices = {};
+        if (v.prices && typeof v.prices === 'object') {
+          for (const o of options) {
+            const n = Number(v.prices[o]);
+            if (Number.isFinite(n) && n > 0) prices[o] = Math.round(n);
+          }
+        }
+        return Object.keys(prices).length ? { name: String(v.name).trim(), options, prices } : { name: String(v.name).trim(), options };
+      }),
     category: String(b.category || 'Other').trim().slice(0, 60),
     material: String(b.material || '').trim().slice(0, 200),
     size: String(b.size || '').trim().slice(0, 200),

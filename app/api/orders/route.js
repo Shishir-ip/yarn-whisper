@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sb } from '@/lib/supabase';
-import { effectivePrice, orderNumber } from '@/lib/utils';
+import { orderNumber, variantPrice } from '@/lib/utils';
 import { notifyNewOrder } from '@/lib/telegram';
 import { validateCoupon } from '@/lib/coupons';
 import { rateLimit, tooMany } from '@/lib/ratelimit';
@@ -34,15 +34,17 @@ export async function POST(req) {
     const p = products.find(x => x.id === ri.id);
     if (!p) return NextResponse.json({ error: 'A product in your cart is no longer available. Please refresh your cart.' }, { status: 400 });
     const qty = Math.max(1, Math.min(99, parseInt(ri.qty) || 1));
-    const price = effectivePrice(p);
     const variants = {};
     for (const v of p.variants || []) {
       const chosen = ri.variants?.[v.name];
       if (chosen && (v.options || []).includes(chosen)) variants[v.name] = chosen;
       else if ((v.options || []).length) variants[v.name] = v.options[0];
     }
-    items.push({ product_id: p.id, name: p.name, image: p.images?.[0] || '', price, original_price: Number(p.price), qty, variants });
-    subtotal += Number(p.price) * qty;
+    const base = variantPrice(p, variants) ?? Number(p.price);
+    const d = Number(p.discount_percent) || 0;
+    const price = Math.round(base * (1 - d / 100));
+    items.push({ product_id: p.id, name: p.name, image: p.images?.[0] || '', price, original_price: base, qty, variants });
+    subtotal += base * qty;
     total += price * qty;
   }
 

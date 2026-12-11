@@ -58,6 +58,11 @@ export default async function ProductPage({ params }) {
   const related = [...sameCat, ...others].slice(0, 4);
   const price = effectivePrice(product);
   const hasDiscount = Number(product.discount_percent) > 0;
+  const vPrices = (product.variants || []).flatMap(v => Object.values(v.prices || {}).map(Number)).filter(n => n > 0);
+  const dPct = Number(product.discount_percent) || 0;
+  const vLow = vPrices.length ? Math.round(Math.min(...vPrices, Number(product.price)) * (1 - dPct / 100)) : price;
+  const vHigh = vPrices.length ? Math.round(Math.max(...vPrices, Number(product.price)) * (1 - dPct / 100)) : price;
+  const hasRange = vHigh > vLow;
   const lowStock = product.stock !== null && product.stock !== undefined && Number(product.stock) > 0 && Number(product.stock) <= 3;
 
   const specs = [
@@ -76,7 +81,16 @@ export default async function ProductPage({ params }) {
       image: (product.images?.length ? product.images : ['/cover.jpg']).map(i => i.startsWith('/') ? SITE_URL + i : i),
       brand: { '@type': 'Brand', name: 'Yarn Whisper' },
       category: product.category || undefined,
-      offers: {
+      offers: hasRange ? {
+        '@type': 'AggregateOffer',
+        url: `${SITE_URL}/product/${product.slug}`,
+        priceCurrency: 'BDT',
+        lowPrice: vLow,
+        highPrice: vHigh,
+        offerCount: vPrices.length || 1,
+        availability: product.stock !== null && Number(product.stock) <= 0 ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
+        areaServed: 'BD',
+      } : {
         '@type': 'Offer',
         url: `${SITE_URL}/product/${product.slug}`,
         priceCurrency: 'BDT',
@@ -114,7 +128,7 @@ export default async function ProductPage({ params }) {
               <WishButton product={product} showLabel />
             </div>
             <div className="pd-price">
-              <span className="price-now">{tk(price)}</span>
+              <span className="price-now">{hasRange ? `${tk(vLow)} – ${tk(vHigh)}` : tk(price)}</span>
               {hasDiscount && <>
                 <span className="price-was" style={{ fontSize: '1.1rem' }}>{tk(product.price)}</span>
                 <span className="save-pill">Save {product.discount_percent}%</span>
